@@ -1,0 +1,12 @@
+{
+  "name": "大连逗游旅行网",
+  "short_name": "逗游旅行",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "32x32", "type": "image/png" }
+  ],
+  "theme_color": "#0F4C5C",
+  "background_color": "#061F29",
+  "display": "standalone",
+  "start_url": "/"
+}
