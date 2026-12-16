@@ -324,3 +324,14 @@ footer{background:#061F29;color:#8FA5AE;padding:40px 0 34px;font-size:12.5px}
 .region-block .card{width:100%}
 a.sub-h{display:block;font-size:11px;letter-spacing:.14em;color:var(--clay);font-weight:700;padding:10px 14px 2px;text-decoration:none}
 a.sub-h:hover{text-decoration:underline}
+.region-block.split{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px 24px;align-items:start}
+.region-block.split .region-head{flex-direction:column;align-items:flex-start;gap:6px;margin:6px 0 0}
+.region-block.split .region-head h2{font-size:20px}
+.region-block.split .region-count{font-size:11px}
+@media(max-width:720px){.region-block.split{grid-template-columns:1fr}.region-block.split .region-head{flex-direction:row;align-items:baseline}}
+.region-block.split .grid{grid-template-columns:repeat(auto-fill,minmax(270px,300px))}
+.ghost-card{background:transparent;border:1px dashed #D9CFC0;justify-content:center}
+.ghost-card b{font-family:"Noto Serif SC",serif;font-size:16px;color:#0F4C5C;display:block;margin-bottom:8px}
+.ghost-card p{font-size:13.5px;color:#6B7B82;line-height:1.75;margin:0 0 12px}
+.region-block .grid{align-items:start}
+.ghost-card{min-height:0;align-self:start;padding:24px 22px}
