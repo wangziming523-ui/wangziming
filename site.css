@@ -276,3 +276,17 @@ footer{background:#061F29;color:#8FA5AE;padding:40px 0 34px;font-size:12.5px}
 .svc-row span{font-size:13.5px;color:#B7C8CE;line-height:1.75}
 #guides{padding:64px 0 34px}
 #faq{padding-top:64px}
+
+/* ---------- 首页栏目入口 ---------- */
+.tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:7px;padding:22px;border-radius:14px;background:#FCF8F0;
+  border:1px solid var(--line);transition:.25s}
+.tile b{font-family:"Noto Serif SC",serif;font-size:20px;color:#123240}
+.tile span{font-size:13px;color:#66767D;line-height:1.75}
+.tile em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--sea);margin-top:auto;padding-top:6px}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(15,76,92,.25);background:#fff}
+.tile.svc{background:linear-gradient(150deg,#0F4C5C,#0A3441);border-color:transparent}
+.tile.svc b{color:#F3E7CC}
+.tile.svc span{color:#B7C8CE}
+.tile.svc em{color:#E8D6AE}
+.tile.svc:hover{background:linear-gradient(150deg,#12596B,#0B3A47)}
