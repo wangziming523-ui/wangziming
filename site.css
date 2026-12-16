@@ -207,3 +207,72 @@ footer{background:#061F29;color:#8FA5AE;padding:40px 0 34px;font-size:12.5px}
 .card:hover .card-img img{transform:scale(1.04)}
 .card h3 a{color:inherit}
 .card h3 a:hover{color:var(--sea)}
+
+/* ---------- 主导航：六栏目下拉 ---------- */
+.mainnav>ul{display:flex;gap:2px;list-style:none;align-items:center}
+.mainnav li{position:relative}
+.mainnav>ul>li>a{padding:8px 13px}
+.mainnav a.on{background:rgba(15,76,92,.1);color:var(--sea)}
+.mainnav .sub{position:absolute;top:100%;left:0;z-index:40;margin-top:8px;padding:10px;display:none;
+  grid-template-columns:1fr;gap:2px;min-width:236px;background:#FFFDF8;border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 18px 40px rgba(9,40,50,.14)}
+.mainnav .sub::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+.mainnav .sub.wide{width:540px;grid-template-columns:repeat(2,1fr)}
+.mainnav .sub a{font-size:13.5px;padding:7px 10px;border-radius:8px;color:#3A4E57;line-height:1.45}
+.mainnav .sub a:hover{background:rgba(15,76,92,.07);color:var(--sea)}
+.mainnav li.has-sub:hover .sub,.mainnav li.has-sub:focus-within .sub{display:grid}
+
+/* ---------- 栏目首页 ---------- */
+.cat-hero{padding:36px 0 6px}
+.cat-hero h1{font-size:clamp(24px,3.4vw,36px);line-height:1.38;margin:8px 0 12px;text-wrap:balance}
+.cat-hero .lead{max-width:740px;font-size:15.5px}
+.cat-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cat-pills a{font-size:13px;padding:7px 14px;border-radius:999px;background:#fff;
+  border:1px solid rgba(15,76,92,.18);color:var(--sea)}
+.cat-pills a:hover{background:rgba(15,76,92,.07)}
+.cat-list{padding:32px 0 18px}
+.cat-block{margin-bottom:46px}
+.cat-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:0 0 16px;
+  padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cat-head h3{font-family:"Noto Serif SC",serif;font-size:23px}
+.cat-head h3 a{color:inherit}
+.cat-head h3 a:hover{color:var(--sea)}
+.cat-head p{font-size:13.5px;color:#6C7C83;margin:0;flex:1 1 320px;line-height:1.7}
+.cat-more{font-size:13px;font-weight:600;color:var(--sea);white-space:nowrap}
+.cat-guides{padding:12px 0 72px}
+.more-link{font-size:13.5px;font-weight:600;color:var(--sea)}
+
+/* ---------- 攻略 ---------- */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:16px}
+.g-card{display:flex;flex-direction:column;gap:8px;padding:20px;background:#FCF8F0;
+  border:1px solid var(--line);border-radius:14px;transition:.25s}
+.g-card b{font-family:"Noto Serif SC",serif;font-size:16px;line-height:1.5}
+.g-card span{font-size:13px;color:#66767D;line-height:1.75}
+.g-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(15,76,92,.25)}
+.guide-list{display:grid;gap:10px}
+.guide-list a{font-size:14.5px;color:#2F444D;padding:13px 16px;border:1px solid var(--line);
+  border-radius:10px;background:#fff}
+.guide-list a:hover{color:var(--sea);border-color:rgba(15,76,92,.28);background:#FCF8F0}
+.guide-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:18px}
+.guide-card{display:flex;flex-direction:column;gap:10px;padding:24px;background:#FCF8F0;
+  border:1px solid var(--line);border-radius:16px;transition:.25s}
+.guide-card b{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.5}
+.guide-card span{font-size:13.5px;color:#66767D;line-height:1.8}
+.guide-card em{font-style:normal;font-size:13px;font-weight:600;color:var(--sea);margin-top:auto}
+.guide-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(15,76,92,.25)}
+
+@media (max-width:900px){
+  .mainnav>ul{gap:0}
+  .mainnav .sub{display:none!important}
+  .mainnav>ul>li>a{padding:8px 10px;font-size:14px}
+  .cat-hero{padding:26px 0 2px}
+  .cat-head h3{font-size:20px}
+}
+.svc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:6px}
+.svc-row a{display:flex;flex-direction:column;gap:7px;padding:22px;border-radius:15px;
+  background:linear-gradient(150deg,#0F4C5C,#0A3441);color:#EFE6D4}
+.svc-row a:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(9,40,50,.18)}
+.svc-row b{font-family:"Noto Serif SC",serif;font-size:16.5px;color:#F3E7CC;line-height:1.5}
+.svc-row span{font-size:13.5px;color:#B7C8CE;line-height:1.75}
+#guides{padding:64px 0 34px}
+#faq{padding-top:64px}
