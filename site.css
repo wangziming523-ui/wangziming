@@ -319,6 +319,8 @@ footer{background:#061F29;color:#8FA5AE;padding:40px 0 34px;font-size:12.5px}
 .region-block.soon .region-head h2::before{content:"＋"}
 .soon-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .soon-pill{font-size:13px;color:#516269;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px}
-.cat-list .grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.cat-list .grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.region-block .grid{grid-template-columns:repeat(auto-fill,minmax(270px,300px));justify-content:start}
+.region-block .card{width:100%}
 a.sub-h{display:block;font-size:11px;letter-spacing:.14em;color:var(--clay);font-weight:700;padding:10px 14px 2px;text-decoration:none}
 a.sub-h:hover{text-decoration:underline}
