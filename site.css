@@ -290,3 +290,20 @@ footer{background:#061F29;color:#8FA5AE;padding:40px 0 34px;font-size:12.5px}
 .tile.svc span{color:#B7C8CE}
 .tile.svc em{color:#E8D6AE}
 .tile.svc:hover{background:linear-gradient(150deg,#12596B,#0B3A47)}
+
+/* ---- 服务页（签证 / 定制 / 关于） ---- */
+.sub-h{display:block;font-size:11px;letter-spacing:.14em;color:var(--clay);font-weight:700;padding:10px 14px 2px}
+.sub-h:first-child{padding-top:6px}
+.table-wrap{overflow-x:auto;margin:14px 0 6px}
+.ptable{width:100%;min-width:560px;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ptable th{background:#F3EFE6;text-align:left;padding:12px 14px;font-size:12.5px;letter-spacing:.06em;color:#0F4C5C;font-weight:700;white-space:nowrap}
+.ptable td{padding:12px 14px;border-top:1px solid var(--line);color:#516269;vertical-align:top}
+.ptable td.n{font-family:Georgia,"Noto Serif SC",serif;color:#B4552D;font-weight:700;white-space:nowrap}
+.note-sm{font-size:13px;color:#7A8A90;margin:4px 0 0}
+.mtpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:14px 0 6px}
+.mtpl>div{background:#FCF8F0;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.mtpl h3{margin:0 0 8px;font-size:15.5px;color:#0F4C5C}
+.mtpl p{margin:0;font-size:13.5px;line-height:1.78;color:#516269}
+.prose ul.plain{margin:14px 0 6px;padding-left:0;list-style:none;display:grid;gap:8px}
+.prose ul.plain li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.8;color:#516269}
+.prose ul.plain li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--clay);opacity:.6}
