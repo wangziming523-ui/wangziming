@@ -193,6 +193,42 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://new.91ly.cn/lines/yunnan-xishuangbanna.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/yunnan-tengchong.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/xinjiang-kanas.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/xinjiang-kashgar.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/thailand-chiangmai.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/vietnam-nhatrang.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://new.91ly.cn/custom.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
