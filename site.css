@@ -343,3 +343,18 @@ a.sub-h:hover{text-decoration:underline}
 .sub-region>h3 span{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.12em;color:#8B9AA0;font-weight:400}
 a.sub-sub{display:block;font-size:13px;color:#516269;padding:6px 14px 6px 26px;text-decoration:none}
 a.sub-sub:hover{color:#0F4C5C;text-decoration:underline}
+
+/* 逐日行程表 */
+.itin-wrap{overflow-x:auto;margin:18px 0 6px;border:1px solid var(--line,#e6e6e6);border-radius:10px;background:#fff}
+table.itin{width:100%;border-collapse:collapse;font-size:15px;line-height:1.7;min-width:720px}
+table.itin th{background:#f6f8fb;color:#33404f;font-weight:600;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line,#e6e6e6);white-space:nowrap}
+table.itin td{padding:11px 12px;border-bottom:1px solid #f0f2f5;vertical-align:top}
+table.itin td.m,table.itin td.d{white-space:nowrap}
+table.itin tr:last-child td{border-bottom:0}
+table.itin td.d{font-weight:700;color:var(--brand,#1a6fb5);white-space:nowrap;width:56px}
+table.itin td.c{width:150px;color:#33404f}
+table.itin td.t{color:#4a5563}
+table.itin td.m{width:104px;color:#6b7684;white-space:nowrap}
+table.itin td.h{width:140px;color:#6b7684}
+.note-sm{font-size:13px;color:#8a949f;margin:6px 0 0}
+@media(max-width:640px){table.itin{min-width:640px;font-size:14px}table.itin td,table.itin th{padding:9px 10px}}
