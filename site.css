@@ -335,3 +335,11 @@ a.sub-h:hover{text-decoration:underline}
 .ghost-card p{font-size:13.5px;color:#6B7B82;line-height:1.75;margin:0 0 12px}
 .region-block .grid{align-items:start}
 .ghost-card{min-height:0;align-self:start;padding:24px 22px}
+
+/* ---- 欧洲二级分区（法意瑞 / 英国 / 西葡 / 东欧 / 北欧 / 南欧） ---- */
+.sub-region{margin:22px 0 6px}
+.sub-region h3{font-family:"Noto Serif SC",serif;font-size:17px;color:#12403C;margin:0 0 12px;display:flex;align-items:baseline;gap:8px}
+.sub-region h3::before{content:"";width:14px;height:2px;background:var(--clay);display:inline-block;transform:translateY(-4px)}
+.sub-region h3 span{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.12em;color:#8B9AA0;font-weight:400}
+a.sub-sub{display:block;font-size:13px;color:#516269;padding:6px 14px 6px 26px;text-decoration:none}
+a.sub-sub:hover{color:#0F4C5C;text-decoration:underline}
