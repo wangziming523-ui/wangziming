@@ -1031,7 +1031,7 @@ FOOT = """<footer>
     </div>
     <div class="copy">
       <span>© 2026 {site}</span>
-      <span>辽ICP备07007276号-2</span>
+      <span>大连本地出行 · 内容持续更新</span>
     </div>
   </div>
 </footer>
@@ -1710,7 +1710,7 @@ def build_index():
     </div>
     <div class="copy">
       <span>© 2011—2026 大连逗游旅行网</span>
-      <span>辽ICP备07007276号-2</span>
+      <span>大连本地出行 · 内容持续更新</span>
     </div>
   </div>
 </footer>
