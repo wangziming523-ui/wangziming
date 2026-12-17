@@ -172,6 +172,18 @@
           <a class="go" href="/lines/panjin.html">查看线路详情</a>
         </article>
       </div>
+      <section class="region-block" id="dalian-how">
+        <div class="region-head"><h2>从大连出发，周边怎么玩</h2><span class="region-count">本地人视角</span></div>
+        <p>大连周边的好，是「两小时能换个景」。往南是旅顺口，一个小时车程，半部近代史加一段海岸线；往东是丹东，高铁四小时，边境线的观感和省内任何地方都不同；往北是鞍山千山与本溪水洞，一高一低，老人孩子都能跟；往西是盘锦红海滩，只在九月中到十月中红那三四周。</p>
+        <p>海上还有长海县一串岛。皮口或杏树屯港上船，一小时上下进岛，哈仙岛、广鹿岛配套最成熟，适合第一次带娃上岛。上岛前一定看船务公告和潮汐表：风浪大就停航，这不是能协调的事，只能把行程留出一天弹性。</p>
+        <h3>什么时候去最合适</h3>
+        <p>五月到十月是主力季：五六月人少，七八月海边最舒服但价格高，九月海水还暖、人开始散，十月看红叶和红海滩。冬天不是不能来，只是海边风硬，室内场馆和温泉更合适。</p>
+        <h3>带孩子、带老人怎么排</h3>
+        <p>带三岁以下的孩子，选旅顺口，路程最短，走不动随时能撤。带老人，选丹东或千山：丹东高铁直达、江边平路；千山有缆车和电瓶车，能把大部分爬升省掉。海岛适合体力好的，船程和岛上步行都不轻。</p>
+        <h3>两天一夜的排法</h3>
+        <p>一天半在路上和景点，留半天给「什么都不干」。旅顺口可以第一天走白玉山、东鸡冠山，第二天太阳沟加老铁山灯塔；丹东第一天断桥与虎山长城，第二天江边散步返程。别在两天里塞两个方向，时间是够，人是累的。</p>
+        <p class="note-sm">延伸阅读：<a href="/guides/dalian-weekend.html">大连周末去哪儿：五个两小时内能到的方向</a> · <a href="/guides/dalian-islands.html">大连海岛怎么选</a></p>
+      </section>
     </div>
   </section>
 
@@ -196,7 +208,7 @@
     <div class="foot">
       <div>
         <b>大连逗游旅行网</b>
-        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—18:00</p>
+        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—21:00</p>
       </div>
       <div>
         <b>联系电话</b>
@@ -209,9 +221,20 @@
     </div>
     <div class="copy">
       <span>© 2026 大连逗游旅行网</span>
-      <span>旅行社业务经营许可证号：待补充</span>
+      <span>辽ICP备07007276号-2</span>
     </div>
   </div>
 </footer>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-copy]"); if(!b) return;
+  var t=b.getAttribute("data-copy"), o=b.textContent;
+  function done(){b.textContent="已复制"; setTimeout(function(){b.textContent=o;},1600);}
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(x){b.textContent="请手动复制";}
+    document.body.removeChild(a);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}
+});
+</script>
 </body>
 </html>

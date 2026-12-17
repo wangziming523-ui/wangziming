@@ -103,6 +103,7 @@
       <h2>容易踩的三个坑</h2>
       <ul class="note-list"><li>护照有效期不足六个月就订票，出发前才发现要换证。</li><li>签证材料里的行程和实际订的酒店对不上，面签时答不出来。</li><li>把签证费当成可退的——拒签不退签证费，报价前要问清。</li></ul>
       <p>签证这件事我们做的是材料预审：按你的户籍领区列清单，逐项标注难点，逻辑冲突和时间断层提前改。美国签证必须本人面签，我们只做材料和问答准备。</p>
+      <div class="rel"><b>相关线路</b><div class="rel-grid"><a href="/lines/japan-kansai.html">日本关西六日</a><a href="/lines/thailand.html">泰国曼谷芭提雅六日</a><a href="/lines/korea.html">韩国首尔五日</a><a href="/lines/singapore.html">新加坡马来西亚六日</a></div></div>
       <div class="cta-band">
         <div><b>看完还想问点具体的？</b><p>报人数、日期和想去的地方，一到两个工作日出方案与分项报价。</p></div>
         <div class="cta-actions">
@@ -117,7 +118,7 @@
     <div class="foot">
       <div>
         <b>大连逗游旅行网</b>
-        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—18:00</p>
+        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—21:00</p>
       </div>
       <div>
         <b>联系电话</b>
@@ -130,9 +131,20 @@
     </div>
     <div class="copy">
       <span>© 2026 大连逗游旅行网</span>
-      <span>旅行社业务经营许可证号：待补充</span>
+      <span>辽ICP备07007276号-2</span>
     </div>
   </div>
 </footer>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-copy]"); if(!b) return;
+  var t=b.getAttribute("data-copy"), o=b.textContent;
+  function done(){b.textContent="已复制"; setTimeout(function(){b.textContent=o;},1600);}
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(x){b.textContent="请手动复制";}
+    document.body.removeChild(a);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}
+});
+</script>
 </body>
 </html>

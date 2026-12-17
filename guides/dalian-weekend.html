@@ -105,6 +105,7 @@
       <p>第一天爬山，第二天钻洞，强度一高一低。千山台阶多，走不动可以用缆车加电瓶车解决大部分爬升；水洞常年恒温，夏天凉、冬天暖，全程有讲解。两天往返不赶路，适合带父母。</p>
       <h2>怎么选</h2>
       <ul class="note-list"><li>带三岁以下的孩子：旅顺口，车程最短，随时能回。</li><li>想玩水、愿意坐船：长海县，但避开台风季。</li><li>想看不一样的风景：丹东，边境线的观感和省内其他地方完全不同。</li><li>只有一天假：旅顺口或千山单点，别硬塞两个方向。</li><li>拍照片：十月去盘锦，其余月份去丹东绿江村。</li></ul>
+      <div class="rel"><b>相关线路</b><div class="rel-grid"><a href="/lines/lvshunkou.html">旅顺口人文一日 / 两日</a><a href="/lines/changhai.html">长海县海岛慢两日</a><a href="/lines/dandong.html">丹东鸭绿江与桓仁五女山三日</a><a href="/lines/panjin.html">盘锦红海滩与鲅鱼圈两日</a><a href="/lines/anshan-benzhi.html">鞍山千山 + 本溪水洞两日</a></div></div>
       <div class="cta-band">
         <div><b>看完还想问点具体的？</b><p>报人数、日期和想去的地方，一到两个工作日出方案与分项报价。</p></div>
         <div class="cta-actions">
@@ -119,7 +120,7 @@
     <div class="foot">
       <div>
         <b>大连逗游旅行网</b>
-        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—18:00</p>
+        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—21:00</p>
       </div>
       <div>
         <b>联系电话</b>
@@ -132,9 +133,20 @@
     </div>
     <div class="copy">
       <span>© 2026 大连逗游旅行网</span>
-      <span>旅行社业务经营许可证号：待补充</span>
+      <span>辽ICP备07007276号-2</span>
     </div>
   </div>
 </footer>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-copy]"); if(!b) return;
+  var t=b.getAttribute("data-copy"), o=b.textContent;
+  function done(){b.textContent="已复制"; setTimeout(function(){b.textContent=o;},1600);}
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(x){b.textContent="请手动复制";}
+    document.body.removeChild(a);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}
+});
+</script>
 </body>
 </html>

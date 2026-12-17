@@ -2,6 +2,32 @@
 """大连逗游旅行网 · 站点生成器（首页 + 线路独立页 + sitemap）"""
 import os, json, html
 
+try:
+    from body_boost import BOOST_A
+except Exception:
+    BOOST_A = {}
+try:
+    from body_boost2 import BOOST_B
+except Exception:
+    BOOST_B = {}
+try:
+    from body_boost3 import BOOST_C
+except Exception:
+    BOOST_C = {}
+try:
+    from body_boost4 import BOOST_D
+except Exception:
+    BOOST_D = {}
+try:
+    from body_boost5 import BOOST_E
+except Exception:
+    BOOST_E = {}
+try:
+    from body_boost6 import BOOST_F
+except Exception:
+    BOOST_F = {}
+import datetime
+TODAY = datetime.date.today().isoformat()
 BASE = "https://new.91ly.cn"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_NAME = "大连逗游旅行网"
@@ -9,6 +35,27 @@ TEL1, TEL2 = "13841124431", "13840984095"
 ADDR = "大连市中山区远大大厦 B 座 2302"
 
 L = []
+
+# ---- 加厚内容（线路页第二版：适合谁 / 为什么这样走 / 费用与包含 / 签证与证件）----
+try:
+    from content_extra import EXTRA as _EX1, FEE_TMPL, VISA_TMPL, region_key
+    from content_extra2 import EXTRA2 as _EX2
+    from content_extra3 import WHY_MORE
+    XTRA = dict(_EX1)
+    XTRA.update(_EX2)
+    from content_extra4 import TRAVEL as _TR
+    for _k, _v in _TR.items():
+        if _k in XTRA:
+            XTRA[_k]["travel"] = _v
+    for _k, _v in WHY_MORE.items():
+        if _k in XTRA:
+            XTRA[_k]["why"] = list(XTRA[_k].get("why", [])) + [_v]
+except Exception as _e:
+    print('警告：加厚内容未加载', _e)
+    XTRA, FEE_TMPL, VISA_TMPL = {}, {}, {}
+
+def region_key_fallback(d):
+    return '欧洲'
 
 def line(**kw):
     L.append(kw)
@@ -971,7 +1018,7 @@ FOOT = """<footer>
     <div class="foot">
       <div>
         <b>大连逗游旅行网</b>
-        <p>{addr}<br>营业时间 09:00—18:00</p>
+        <p>{addr}<br>营业时间 09:00—21:00</p>
       </div>
       <div>
         <b>联系电话</b>
@@ -984,10 +1031,21 @@ FOOT = """<footer>
     </div>
     <div class="copy">
       <span>© 2026 {site}</span>
-      <span>旅行社业务经营许可证号：待补充</span>
+      <span>辽ICP备07007276号-2</span>
     </div>
   </div>
 </footer>
+<script>
+document.addEventListener("click",function(e){{
+  var b=e.target.closest("[data-copy]"); if(!b) return;
+  var t=b.getAttribute("data-copy"), o=b.textContent;
+  function done(){{b.textContent="已复制"; setTimeout(function(){{b.textContent=o;}},1600);}}
+  function fb(){{var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();try{{document.execCommand("copy");done();}}catch(x){{b.textContent="请手动复制";}}
+    document.body.removeChild(a);}}
+  if(navigator.clipboard&&window.isSecureContext){{navigator.clipboard.writeText(t).then(done,fb);}}else{{fb();}}
+}});
+</script>
 </body>
 </html>
 """
@@ -1049,7 +1107,8 @@ def build_line(d):
                      "addressLocality": "大连市", "streetAddress": "中山区远大大厦B座2302"}},
         {"@context": "https://schema.org", "@type": "FAQPage",
          "mainEntity": [{"@type": "Question", "name": q,
-                         "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d["faqs"]]}]
+                         "acceptedAnswer": {"@type": "Answer", "text": a}}
+                        for q, a in (list(d["faqs"]) + list(XTRA.get(d["slug"], {}).get("faq", [])))]}]
 
     chips = "".join('<span class="chip">%s</span>' % esc(c) for c in d["chips"])
     rhythm = ""
@@ -1059,13 +1118,60 @@ def build_line(d):
         rhythm = "".join('<li><b>%s</b><p>%s</p></li>' % (esc(b), esc(p)) for b, p in d["rhythm"])
         itin = '<ol class="rhythm">%s</ol>' % rhythm
     notes = "".join("<li>%s</li>" % esc(n) for n in d["notes"])
+    _faq_all = list(d["faqs"]) + list(XTRA.get(d["slug"], {}).get("faq", []))
     faqs = "".join(
         '<details class="qa"%s><summary>%s</summary><p>%s</p></details>'
-        % (" open" if i == 0 else "", esc(q), esc(a)) for i, (q, a) in enumerate(d["faqs"]))
+        % (" open" if i == 0 else "", esc(q), esc(a)) for i, (q, a) in enumerate(_faq_all))
 
     ck = cat_of(d)
     crumb = ('<a href="/">首页</a><span>/</span><a href="%s">%s</a><span>/</span>'
              '<span class="crumb-cur">%s</span>') % (CAT_PATH.get(ck, "/"), CAT_NAME.get(ck, d["group"]), esc(d["h1"]))
+
+    x = XTRA.get(d["slug"], {})
+    extra_secs = []
+    if x.get("who"):
+        extra_secs.append('<h2>这条线适合谁</h2>\n      <ul class="note-list">%s</ul>'
+                          % "".join("<li>%s</li>" % esc(t) for t in x["who"]))
+    if x.get("why"):
+        extra_secs.append('<h2>为什么这样安排</h2>\n      ' +
+                          "\n      ".join("<p>%s</p>" % esc(t) for t in x["why"]))
+    if x.get("travel"):
+        extra_secs.append('<h2>怎么去、在哪集合</h2>\n      <p>%s</p>' % esc(x["travel"]))
+    REGION_FIG = {"国内长线": "images/west.jpg", "大连周边": "images/island.jpg",
+                  "辽东山水": "images/mountain.jpg", "海岛": "images/island.jpg",
+                  "亚洲近程": "images/asia.jpg", "欧美远途": "images/europe.jpg"}
+    fig2 = REGION_FIG.get(d.get("group"))
+    if fig2 and fig2 != d.get("img"):
+        extra_secs.append('<figure class="mid-fig">\n        <img src="/%s" alt="%s沿线风景" '
+                          'width="1200" height="800" loading="lazy">\n        <figcaption>%s</figcaption>\n      </figure>'
+                          % (fig2, esc(d["h1"].split("：")[0]), esc(d["h1"].split("：")[0])))
+    for _src in (BOOST_A, BOOST_B, BOOST_C, BOOST_D, BOOST_E, BOOST_F):
+        _b = _src.get(d["slug"])
+        if _b:
+            extra_secs.append(_b)
+    fee = FEE_TMPL.get(d.get("group"))
+    if fee:
+        extra_secs.append('<h2>费用包含与不含</h2>\n      <ul class="note-list">%s</ul>'
+                          % "".join("<li>%s</li>" % esc(t) for t in fee))
+    vk = (region_key(d) if XTRA else "欧洲")
+    visa = VISA_TMPL.get(vk)
+    if visa:
+        extra_secs.append('<h2>签证与证件</h2>\n      <p>%s</p>' % esc(visa))
+    if x.get("best"):
+        extra_secs.append('<h2>什么时候去最好</h2>\n      <p>%s</p>' % esc(x["best"]))
+    extra_secs = "\n\n      ".join(extra_secs)
+
+    _short = d["h1"].split("：")[0]
+    asktxt = ("你好，我在 new.91ly.cn 看到「%s」，想咨询：人数__人，计划__月出发，预算__元/人，"
+              "方便给份行程和分项报价吗？" % _short).replace('"', '&#34;')
+    _rel = [x for x in L if x.get("group") == d.get("group") and x["slug"] != d["slug"]
+            and x["slug"] not in ("visa", "custom")][:3]
+    if len(_rel) < 3:
+        _rel += [x for x in L if x["slug"] != d["slug"] and x not in _rel
+                 and x["slug"] not in ("visa", "custom")][:3 - len(_rel)]
+    rel = "".join('<a href="/lines/%s.html"><img src="/%s" alt="%s" width="600" height="400" loading="lazy">'
+                  '<b>%s</b></a>' % (x["slug"], x["img"], esc(x["alt"]), esc(x["h1"].split("：")[0]))
+                  for x in _rel)
 
     body = """<main class="prose-page">
   <div class="wrap">
@@ -1086,28 +1192,40 @@ def build_line(d):
       <h2>每日行程</h2>
       {itin}
 
+      {extra_secs}
+
       <h2>行前须知</h2>
       <ul class="note-list">{notes}</ul>
 
       <h2>常被问到</h2>
       <div class="faq">{faqs}</div>
 
-      <div class="cta-band">
-        <div>
-          <b>这条线路想走哪天？</b>
-          <p>报人数、日期和预算区间，一到两个工作日出方案与分项报价。</p>
+      <div class="ask" id="ask">
+        <b>想走这条线？三步就定下来</b>
+        <ol class="ask-steps">
+          <li><span>1</span>复制问价话术</li>
+          <li><span>2</span>发微信或打电话</li>
+          <li><span>3</span>当天回方案和分项报价</li>
+        </ol>
+        <div class="ask-actions">
+          <button class="btn" type="button" data-copy="{asktxt}">复制问价话术</button>
+          <a class="btn ghost" href="tel:{tel1}">打电话 {tel1}</a>
+          <button class="btn ghost" type="button" data-copy="cyts07">复制微信号 cyts07</button>
         </div>
-        <div class="cta-actions">
-          <a class="btn" href="tel:{tel1}">打电话 {tel1}</a>
-          <a class="btn ghost" href="{catpath}">看{catname}其他线路</a>
-        </div>
+        <p class="ask-ps">话术里留着空格，填上人数、月份、预算发出去就行；不想打字就打电话。</p>
+      </div>
+
+      <div class="rel">
+        <b>同方向还可以看</b>
+        <div class="rel-grid">{rel}</div>
       </div>
     </article>
   </div>
 </main>""".format(crumb=crumb, group=esc(region_name(d) if d["slug"] in REGION_OF else d["group"]),
                     h1=esc(d["h1"]), lead=esc(d["lead"]), itin=itin,
                     chips=chips, img=d["img"], alt=esc(d["alt"]), rhythm=rhythm, notes=notes,
-                    faqs=faqs, tel1=TEL1, catpath=CAT_PATH.get(ck, "/"), catname=CAT_NAME.get(ck, "其他"))
+                    extra_secs=extra_secs, faqs=faqs, tel1=TEL1, asktxt=asktxt, rel=rel,
+                    catpath=CAT_PATH.get(ck, "/"), catname=CAT_NAME.get(ck, "其他"))
 
     page = (HEAD.format(title=esc(d["seo_title"]), desc=esc(d["desc"]), kw=esc(d["kw"]), site=SITE_NAME,
                         base=BASE, path=path, imgname=os.path.basename(d["img"]),
@@ -1180,7 +1298,7 @@ GUIDES = [
          ]),
     dict(slug="dalian-islands", title="大连海岛怎么选：长海县几个岛的差别",
          seo_title="大连海岛怎么选｜长海县哈仙岛广鹿岛对比-大连逗游旅行网",
-         desc="大连海岛游怎么选岛：哈仙岛、广鹿岛、大小长山岛的船程、配套、适合人群对比，含船票与住宿注意事项。",
+         desc="大连海岛游怎么选岛：哈仙岛、广鹿岛、大小长山岛的船程、配套、适合人群对比，含船票与住宿注意事项。，附船班与住宿怎么挑",
          kw="大连海岛游,长海县哪个岛好,哈仙岛,广鹿岛,大长山岛,皮口港船票",
          blocks=[
              ("p", "大连的海岛集中在长海县，从皮口或杏树屯港上船。岛不少，但真正适合旅游的就那几个，差别主要在船程、配套和人多不多。"),
@@ -1201,7 +1319,7 @@ GUIDES = [
          ]),
     dict(slug="season-calendar", title="大连出发的四季日历：每个月适合去哪",
          seo_title="大连出发旅游季节表｜几月去哪最合适-大连逗游旅行网",
-         desc="大连出发的四季出行日历：一月到十二月分别适合去哪，海岛、草原、红海滩、雪山、花田的最佳时间窗口。",
+         desc="大连出发的四季出行日历：一月到十二月分别适合去哪，海岛、草原、红海滩、雪山、花田的最佳时间窗口。，附各月天气与要避开的时间",
          kw="大连出发几月去哪,旅游季节表,红海滩最佳时间,草原最佳季节,北海道季节",
          blocks=[
              ("p", "很多线路的差别不在行程，在时间。同一条草原线，七月是绿的，十月是黄的；红海滩只有三四周是红的。下面按月份说清楚窗口在哪。"),
@@ -1219,7 +1337,7 @@ GUIDES = [
          ]),
     dict(slug="group-vs-diy", title="跟团、半自助、自由行、定制，差在哪",
          seo_title="跟团还是自由行｜半自助与定制旅行区别-大连逗游旅行网",
-         desc="跟团游、半自助、自由行与定制旅行的区别：谁带你、钱花在哪、适合什么人，以及怎么判断一条线路值不值。",
+         desc="跟团游、半自助、自由行与定制旅行的区别：谁带你、钱花在哪、适合什么人，以及怎么判断一条线路值不值。，附花费结构与适合人群",
          kw="跟团还是自由行,半自助游,定制旅行区别,纯玩团,旅游报价分项",
          blocks=[
              ("p", "这四种方式的差别，本质是「谁替你解决麻烦」和「你为此付多少钱」。搞清这一点，就不会被「纯玩」「小团」「私家团」这些词绕晕。"),
@@ -1240,6 +1358,30 @@ GUIDES = [
              ("p", "我们主推纯玩线，不含购物点；定制方案和报价不收费，确认成行后才签合同付定金。"),
          ]),
 ]
+try:
+    from guides_extra import EXTRA_GUIDES
+    GUIDES.extend(EXTRA_GUIDES)
+except Exception as _e:
+    print("guides_extra 载入失败:", _e)
+
+# 老攻略补相关线路映射
+for _g in GUIDES:
+    _g.setdefault("lines", {
+        "dalian-weekend": ["lvshunkou", "changhai", "dandong", "panjin", "anshan-benzhi"],
+        "first-passport-visa": ["japan-kansai", "thailand", "korea", "singapore"],
+        "dalian-islands": ["changhai", "lvshunkou", "hainan"],
+        "season-calendar": ["hainan", "yunnan", "hokkaido", "thailand"],
+        "group-vs-diy": ["europe", "usa-west", "yunnan"],
+    }.get(_g["slug"], []))
+
+try:
+    from guides_extra import THIN_BOOST
+    for _g in GUIDES:
+        if _g["slug"] in THIN_BOOST:
+            _g["blocks"].extend(THIN_BOOST[_g["slug"]])
+except Exception as _e:
+    print("THIN_BOOST 载入失败:", _e)
+
 
 
 def guide_body(g):
@@ -1255,7 +1397,9 @@ def guide_body(g):
 
 
 def build_index():
-    src = open(os.path.join(ROOT, "..", "site-deploy", "index.html"), encoding="utf-8").read()
+    _dep = os.path.join(ROOT, "..", "site-deploy", "index.html")
+    _loc = os.path.join(ROOT, "index.html")
+    src = open(_dep if os.path.exists(_dep) else _loc, encoding="utf-8").read()
     # 复用原首页中除 <style> 外的结构，整体重写 head/body 关键部分
     ld = [{
         "@context": "https://schema.org", "@type": "TravelAgency",
@@ -1267,7 +1411,7 @@ def build_index():
         "areaServed": ["大连", "辽宁", "全国"], "knowsLanguage": ["zh-CN"],
         "openingHoursSpecification": {"@type": "OpeningHoursSpecification",
                                       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-                                      "opens": "09:00", "closes": "18:00"}},
+                                      "opens": "09:00", "closes": "21:00"}},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": "大连周边适合带孩子玩两三天的线路有哪些？",
              "acceptedAnswer": {"@type": "Answer", "text": "旅顺口人文一日或两日、鞍山千山与本溪水洞两日、长海县海岛两日都比较适合亲子，行程节奏可放慢，按孩子年龄调整步行与坐船时间。"}},
@@ -1297,11 +1441,22 @@ def build_index():
 
     picks = "\n".join(card_html(d) for d in L
                       if d["slug"] in ("lvshunkou", "dandong", "yunnan", "qinghai", "japan-kansai", "europe"))
+    _grp = [("大连周边", ["大连周边", "辽东山水", "海岛"]), ("国内长线", ["国内长线"]),
+            ("出境", ["亚洲近程", "欧美远途"])]
+    _blocks = []
+    for _title, _gs in _grp:
+        _items = [d for d in L if d.get("group") in _gs and d["slug"] not in ("visa", "custom")]
+        if not _items:
+            continue
+        _links = "".join('<li><a href="/lines/%s.html">%s</a></li>' % (d["slug"], esc(d["h1"].split("：")[0]))
+                         for d in _items)
+        _blocks.append('<div class="all-col"><h3>%s</h3><ul>%s</ul></div>' % (_title, _links))
+    alllinks = '<div class="all-grid">%s</div>' % "".join(_blocks)
     groups = tiles
 
     guides = "".join(
         '<a class="g-card" href="/guides/%s.html"><b>%s</b><span>%s</span></a>'
-        % (g["slug"], esc(g["title"]), esc(g["desc"])) for g in GUIDES[:4])
+        % (g["slug"], esc(g["title"]), esc(g["desc"])) for g in GUIDES[:6])
 
     page = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1385,6 +1540,14 @@ def build_index():
       <div class="grid">
 {picks}
       </div>
+    </div>
+  </section>
+
+  <section id="all-lines" class="all-lines">
+    <div class="wrap">
+      <h2>全部线路一览</h2>
+      <p>按方向列出目前在售的 {count} 条线路，点名称进详情页看逐日行程、费用与签证说明。</p>
+{alllinks}
     </div>
   </section>
 
@@ -1521,6 +1684,7 @@ def build_index():
             <a class="row" href="tel:13841124431"><span>打电话</span><span>13841124431</span></a>
             <a class="row" href="/visa.html"><span>签证代办</span><span>日签 · 美签 · 申根</span></a>
             <a class="row" href="#tours"><span>看精选线路</span><span>{count} 条</span></a>
+            <button class="row" type="button" data-copy="cyts07"><span>复制微信号</span><span>cyts07</span></button>
           </div>
         </div>
       </div>
@@ -1560,7 +1724,7 @@ def build_index():
 </body>
 </html>
 """.format(ld=json.dumps(ld, ensure_ascii=False, indent=1), nav=nav_html("home"),
-           tiles=tiles, picks=picks, guides=guides, count=len(L))
+           tiles=tiles, picks=picks, guides=guides, alllinks=alllinks, count=len(L))
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page)
 
 
@@ -1839,6 +2003,19 @@ CAT_META = {
 }
 
 
+DALIAN_EDIT = """      <section class="region-block" id="dalian-how">
+        <div class="region-head"><h2>从大连出发，周边怎么玩</h2><span class="region-count">本地人视角</span></div>
+        <p>大连周边的好，是「两小时能换个景」。往南是旅顺口，一个小时车程，半部近代史加一段海岸线；往东是丹东，高铁四小时，边境线的观感和省内任何地方都不同；往北是鞍山千山与本溪水洞，一高一低，老人孩子都能跟；往西是盘锦红海滩，只在九月中到十月中红那三四周。</p>
+        <p>海上还有长海县一串岛。皮口或杏树屯港上船，一小时上下进岛，哈仙岛、广鹿岛配套最成熟，适合第一次带娃上岛。上岛前一定看船务公告和潮汐表：风浪大就停航，这不是能协调的事，只能把行程留出一天弹性。</p>
+        <h3>什么时候去最合适</h3>
+        <p>五月到十月是主力季：五六月人少，七八月海边最舒服但价格高，九月海水还暖、人开始散，十月看红叶和红海滩。冬天不是不能来，只是海边风硬，室内场馆和温泉更合适。</p>
+        <h3>带孩子、带老人怎么排</h3>
+        <p>带三岁以下的孩子，选旅顺口，路程最短，走不动随时能撤。带老人，选丹东或千山：丹东高铁直达、江边平路；千山有缆车和电瓶车，能把大部分爬升省掉。海岛适合体力好的，船程和岛上步行都不轻。</p>
+        <h3>两天一夜的排法</h3>
+        <p>一天半在路上和景点，留半天给「什么都不干」。旅顺口可以第一天走白玉山、东鸡冠山，第二天太阳沟加老铁山灯塔；丹东第一天断桥与虎山长城，第二天江边散步返程。别在两天里塞两个方向，时间是够，人是累的。</p>
+        <p class="note-sm">延伸阅读：<a href="/guides/dalian-weekend.html">大连周末去哪儿：五个两小时内能到的方向</a> · <a href="/guides/dalian-islands.html">大连海岛怎么选</a></p>
+      </section>"""
+
 def build_cat(key):
     meta = CAT_META[key]
     name, path = CAT_NAME[key], CAT_PATH[key]
@@ -1857,7 +2034,7 @@ def build_cat(key):
       </section>""" % soon)
     else:
         cards = "\n".join(card_html(d) for d in items)
-        sections = '      <div class="grid">\n%s\n      </div>' % cards
+        sections = ('      <div class="grid">\n%s\n      </div>\n' % cards) + DALIAN_EDIT
     canonical = BASE + path
 
     others = "".join('<a href="%s">%s（%d 条）</a>' % (p, n, len([x for x in L if cat_of(x) == k]))
@@ -1947,6 +2124,22 @@ def redirect_page(target, label):
 """ % (label, BASE, target, target, target, label, target)
 
 
+def guide_rel(g):
+    """攻略页底部：相关线路内链"""
+    slugs = g.get("lines") or []
+    by = {d["slug"]: d for d in L}
+    items = []
+    for sl in slugs:
+        d = by.get(sl)
+        if not d:
+            continue
+        items.append('<a href="/lines/%s.html">%s</a>' % (sl, esc(d["h1"].split("：")[0])))
+    if not items:
+        return ""
+    return ('<div class="rel"><b>相关线路</b><div class="rel-grid">%s</div></div>'
+            % "".join(items))
+
+
 def build_guides():
     os.makedirs(os.path.join(ROOT, "guides"), exist_ok=True)
     for g in GUIDES:
@@ -1971,6 +2164,7 @@ def build_guides():
       <h1>{title}</h1>
       <p class="lead">{lead}</p>
       {body}
+      {rel}
       <div class="cta-band">
         <div><b>看完还想问点具体的？</b><p>报人数、日期和想去的地方，一到两个工作日出方案与分项报价。</p></div>
         <div class="cta-actions">
@@ -1980,7 +2174,8 @@ def build_guides():
       </div>
     </article>
   </div>
-</main>""".format(title=esc(g["title"]), lead=esc(g["desc"]), body=guide_body(g), tel1=TEL1)
+</main>""".format(title=esc(g["title"]), lead=esc(g["desc"]), body=guide_body(g), tel1=TEL1,
+                             rel=guide_rel(g))
         page = head + nav_html("guides") + body + FOOT.format(addr=ADDR, tel1=TEL1, tel2=TEL2,
                                                               site=SITE_NAME, catlinks=catlinks_html())
         open(os.path.join(ROOT, "guides", g["slug"] + ".html"), "w", encoding="utf-8").write(page)
@@ -2297,8 +2492,8 @@ def build_sitemap():
     for g in GUIDES:
         urls.append((BASE + "/guides/%s.html" % g["slug"], "0.7"))
     items = "\n".join(
-        "  <url>\n    <loc>%s</loc>\n    <lastmod>2026-12-16</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>%s</priority>\n  </url>"
-        % (u, p) for u, p in urls)
+        "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>%s</priority>\n  </url>"
+        % (u, TODAY, p) for u, p in urls)
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % items
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(xml)
     open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(

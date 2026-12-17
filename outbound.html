@@ -486,7 +486,7 @@
     <div class="foot">
       <div>
         <b>大连逗游旅行网</b>
-        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—18:00</p>
+        <p>大连市中山区远大大厦 B 座 2302<br>营业时间 09:00—21:00</p>
       </div>
       <div>
         <b>联系电话</b>
@@ -499,9 +499,20 @@
     </div>
     <div class="copy">
       <span>© 2026 大连逗游旅行网</span>
-      <span>旅行社业务经营许可证号：待补充</span>
+      <span>辽ICP备07007276号-2</span>
     </div>
   </div>
 </footer>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-copy]"); if(!b) return;
+  var t=b.getAttribute("data-copy"), o=b.textContent;
+  function done(){b.textContent="已复制"; setTimeout(function(){b.textContent=o;},1600);}
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(x){b.textContent="请手动复制";}
+    document.body.removeChild(a);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}
+});
+</script>
 </body>
 </html>
