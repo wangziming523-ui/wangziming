@@ -688,3 +688,8 @@ DETAIL.update({
         ],
     },
 })
+
+
+# 澳新三条（UTS 产品详情转换）
+from au_data import AU as _AU
+DETAIL.update(_AU)
