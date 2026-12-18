@@ -482,3 +482,14 @@ html,body{max-width:100%;overflow-x:hidden}
 /* 逐日行程：逐段成块，长行程不再挤成一整片 */
 .iday dd .pl{display:block;margin:0 0 7px}
 .iday dd .pl:last-child{margin-bottom:0}
+
+/* ---------- 可选自费项目 ---------- */
+.spay{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:16px 0 4px}
+@media(max-width:720px){.spay{grid-template-columns:1fr}}
+.spay-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.spay-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.spay-head b{font-size:16px;font-family:"Noto Serif SC","Songti SC",serif}
+.spay-price{color:var(--clay);font-weight:700;white-space:nowrap;font-size:15px}
+.spay-meta{margin:0 0 6px;font-size:12.5px;color:rgba(16,34,46,.55)}
+.spay-desc{margin:0 0 6px;font-size:14px;line-height:1.7;color:#3A3A3A}
+.spay-inc{margin:0;font-size:13px;color:var(--sea)}

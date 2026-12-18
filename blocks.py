@@ -454,3 +454,21 @@ def depart_fallback(d):
             '舱位与价格请电话或微信确认，我们按当天余位与机票给出到手价。</p>\n'
             '        <p class="promo-tip">报价含行程标注项目，自费另计；'
             '团期与价格随航司与舱位浮动，最终以出团通知与合同为准。</p>\n      </div>')
+
+
+def selfpay_html(sp):
+    """可选自费项目：来源为委托社产品附件的自费表，注明参考价与成行人数。"""
+    unit = sp.get("unit", "")
+    sym = {"USD": "USD ", "GBP": "GBP ", "EUR": "EUR "}.get(unit, "")
+    cards = []
+    for city, name, dur, desc, inc, price, minp in sp["items"]:
+        meta = city + (" · " + dur if dur else "") + (" · " + minp if minp else "")
+        cards.append(
+            '<div class="spay-item">\n'
+            '          <div class="spay-head"><b>%s</b><span class="spay-price">%s%s/人</span></div>\n'
+            '          <p class="spay-meta">%s</p>\n'
+            '          <p class="spay-desc">%s</p>\n'
+            '          <p class="spay-inc">%s</p>\n'
+            '        </div>' % (name, sym, price, meta, desc, inc))
+    return ('<h2>可选自费项目</h2>\n      <div class="spay">\n        %s\n      </div>\n'
+            '      <p class="ask-ps">%s</p>' % ("\n        ".join(cards), sp.get("note", "")))

@@ -7,7 +7,7 @@ try:
     from depart import DEPART
 except Exception:
     DEPART = {}
-from blocks import promo_html, fee_html, visa_html, notice_html, depart_fallback
+from blocks import promo_html, fee_html, visa_html, notice_html, depart_fallback, selfpay_html
 
 try:
     from body_boost import BOOST_A
@@ -643,7 +643,7 @@ line(slug="turkey-egypt-15", group="中东非",
 
 
 
-line(slug="usa-west-11", group="欧美远途",
+line(slug="usa-west-11", group="欧美远途", kind="america",
      h1="美国西海岸四城十一日：旧金山、洛杉矶、拉斯维加斯与圣地亚哥",
      seo_title="美国西海岸11日游｜旧金山洛杉矶拉斯维加斯圣地亚哥-大连逗游旅行网",
      desc="大连联运（北京中转）飞旧金山的美国西海岸十一日：硅谷与苹果总部、17 英里、金门大桥、星光大道、环球影城、棕榈泉奥特莱斯、66 号公路金曼、马蹄湾、拉斯维加斯与圣地亚哥，11 天 8 晚四城环线。电话 13841124431。",
@@ -665,7 +665,7 @@ line(slug="usa-west-11", group="欧美远途",
            ("购物时间够吗？",
             "棕榈泉奥特莱斯留了约 3 小时，拉斯维加斯和洛杉矶市区另有自由活动时间，具体以当期行程单为准。")])
 
-line(slug="uk-study-13", group="欧美远途",
+line(slug="uk-study-13", group="欧美远途", kind="uk",
      h1="英国亲子游学十三日：剑桥、爱丁堡、牛津与哈利波特影城",
      seo_title="英国亲子游学13日｜剑桥牛津爱丁堡哈利波特影城-大连逗游旅行网",
      desc="伦敦进伦敦出的英国亲子游学十三日：剑桥撑篙与国王学院、约克、爱丁堡城堡、阿尼克城堡与蒸汽火车、温德米尔湖区彼得兔、曼彻斯特大学、莎士比亚故居、牛津大学城、巨石阵、大英博物馆中文讲解与哈利波特影城，13 天 11 晚。电话 13841124431。",
@@ -1541,7 +1541,9 @@ def build_line(d):
     REGION_FIG = {"国内长线": "images/west.jpg", "大连周边": "images/island.jpg",
                   "辽东山水": "images/mountain.jpg", "海岛": "images/island.jpg",
                   "亚洲近程": "images/asia.jpg", "欧美远途": "images/europe.jpg"}
-    fig2 = REGION_FIG.get(d.get("group"))
+    SLUG_FIG = {"usa-west-11": "images/usa-parks.jpg", "uk-study-13": "images/uk-ireland.jpg",
+                "nordic-16": "images/nordic.jpg"}
+    fig2 = SLUG_FIG.get(d["slug"]) or REGION_FIG.get(d.get("group"))
     if fig2 and fig2 != d.get("img"):
         extra_secs.append('<figure class="mid-fig">\n        <img src="/%s" alt="%s沿线风景" '
                           'width="1200" height="800" loading="lazy">\n        <figcaption>%s</figcaption>\n      </figure>'
@@ -1550,6 +1552,9 @@ def build_line(d):
         _b = _src.get(d["slug"])
         if _b:
             extra_secs.append(_b)
+    _sp = ITIN.get(d["slug"], {}).get("selfpay")
+    if _sp:
+        extra_secs.append(selfpay_html(_sp))
     extra_secs.append(fee_html(d))
     extra_secs.append(visa_html(d))
     extra_secs.append(notice_html(d))
@@ -2314,7 +2319,7 @@ line(slug="spain-portugal", group="欧美远途",
            ("和法瑞意比，西葡适合谁？",
             "西葡适合喜欢人文、建筑、阳光、吃饭便宜的人，购物不如法国意大利集中；带老人也合适，地势平、步行强度低，但夏季要避开 7—8 月的高温。")])
 
-line(slug="uk-ireland", group="欧美远途",
+line(slug="uk-ireland", group="欧美远途", kind="uk",
      h1="英国爱尔兰十一日：伦敦进、都柏林出",
      seo_title="英国爱尔兰十一日游｜伦敦爱丁堡都柏林-大连逗游旅行网",
      desc="大连出发英国爱尔兰十一日：伦敦塔桥大英博物馆、牛津剑桥、爱丁堡城堡、湖区、北爱尔兰巨人堤、都柏林圣三一学院，英国签证代办。电话13841124431。",
