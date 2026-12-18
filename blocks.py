@@ -539,3 +539,28 @@ def selfpay_html(sp):
             '        </div>' % (name, sym, price, meta, desc, inc))
     return ('<h2>可选自费项目</h2>\n      <div class="spay">\n        %s\n      </div>\n'
             '      <p class="ask-ps">%s</p>' % ("\n        ".join(cards), sp.get("note", "")))
+
+# ---- 组合线路签证：一趟行程要两国签证时拼装，避免只显示其中一国 ----
+VISA["america_canada"] = (
+    "美国 B1/B2 签证 + 加拿大多次旅游签证",
+    list(VISA["america"][1]) + VISA["canada"][1][3:8] +
+    ["加拿大需本人到签证中心采集指纹（无面签），录指纹城市以领馆开放点为准",
+     "美加两国签证可同步准备，材料清单大同小异，护照只需递交一次"])
+FEE["america_canada"] = (
+    list(FEE["america"][0]),
+    ["美国签证费与 EVUS 登记费", "加拿大多次签证费与生物信息采集费"] + list(FEE["america"][1][1:]))
+NOTICE["america_canada"] = NOTICE["america"]
+
+VISA["europe_turkey"] = (
+    "申根团队旅游签证（ADS）+ 土耳其电子签",
+    list(VISA["europe"][1]) +
+    ["土耳其：电子签在线申请，只需护照首页扫描件，通常 1 个工作日出签，随团入境"])
+FEE["europe_turkey"] = (
+    list(FEE["europe"][0]),
+    ["申根团队旅游签证费与签证中心服务费", "土耳其电子签费用"] + list(FEE["europe"][1][1:]))
+NOTICE["europe_turkey"] = NOTICE["europe"]
+
+# 土耳其对中国普通护照为电子签（在线申请），不是免签
+VISA["turkey"] = (
+    "土耳其电子签（在线申请，随团入境）",
+    list(VISA["turkey"][1]) + ["电子签由我社统一在线申请，只需护照首页扫描件，通常 1 个工作日出签"])

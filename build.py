@@ -1511,6 +1511,20 @@ def build_line(d):
     dep = depart_html(d["slug"])
     if not dep and d["slug"] not in ("visa", "custom"):
         dep = depart_fallback(d)
+    # 出发地标签与首日城市对齐：分销线路多为北京集散，不硬套“大连出发”
+    dep_place = "大连出发"
+    _d0 = (ITIN.get(d["slug"], {}) or {}).get("days") or (d.get("days") or [])
+    _c0 = _d0[0][1] if _d0 and len(_d0[0]) > 1 else ""
+    if "大连" in _c0:
+        dep_place = "大连出发"
+    elif "北京" in _c0:
+        dep_place = "北京集散"
+    elif "上海" in _c0:
+        dep_place = "上海集散"
+    elif "广州" in _c0:
+        dep_place = "广州集散"
+    elif _c0:
+        dep_place = "大连出发" 
     if d["slug"] in ITIN:
         itin = itin_detail(ITIN[d["slug"]])
     elif d.get("days"):
@@ -1607,7 +1621,7 @@ def build_line(d):
     </nav>
 
     <article class="prose">
-      <span class="kicker">{group} · 大连出发</span>
+      <span class="kicker">{group} · {dep_place}</span>
       <h1>{h1}</h1>
       <p class="lead">{lead}</p>
       <div class="chips">{chips}</div>
@@ -1653,7 +1667,8 @@ def build_line(d):
 </main>""".format(crumb=crumb, group=esc(region_name(d) if d["slug"] in REGION_OF else d["group"]),
                     h1=esc(d["h1"]), lead=esc(d["lead"]), itin=itin,
                     chips=chips, img=d["img"], alt=esc(d["alt"]), rhythm=rhythm, notes=notes,
-                    dep=dep, extra_secs=extra_secs, faqs=faqs, tel1=TEL1, asktxt=asktxt, rel=rel,
+                    dep=dep, dep_place=esc(dep_place), extra_secs=extra_secs, faqs=faqs, tel1=TEL1,
+                    asktxt=asktxt, rel=rel,
                     catpath=CAT_PATH.get(ck, "/"), catname=CAT_NAME.get(ck, "其他"))
 
     page = (HEAD.format(title=esc(d["seo_title"]), desc=esc(d["desc"]), kw=esc(d["kw"]), site=SITE_NAME,
