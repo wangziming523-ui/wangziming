@@ -3,6 +3,10 @@
 import os, json, html
 
 from itinerary import DETAIL as ITIN
+try:
+    from depart import DEPART
+except Exception:
+    DEPART = {}
 
 try:
     from body_boost import BOOST_A
@@ -1062,6 +1066,20 @@ def catlinks_html():
 
 
 
+def depart_html(slug):
+    dd = DEPART.get(slug)
+    if not dd:
+        return ""
+    head = "".join("<th>%s</th>" % h for h in ("出发日期", "参考价 / 人", "余位", "送签截止", "航班 / 出发地"))
+    rows = "".join(
+        '<tr><td class="n">%s</td><td>¥%s 起</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+        % (esc(a), esc(b), esc(c), esc(d), esc(e)) for a, b, c, d, e in dd["rows"])
+    note = dd.get("note", "")
+    return ('<h2>可报团期</h2>\n      <div class="table-wrap"><table class="ptable"><thead><tr>%s</tr></thead>'
+            '<tbody>%s</tbody></table></div>\n      <p class="ask-ps">%s 团期与价格随航司与舱位浮动，'
+            '最终以出团通知与合同为准；送签截止前需交齐材料。</p>' % (head, rows, esc(note)))
+
+
 def itin_detail(d):
     """逐日详细行程：每天分上午/下午/晚上，附车程、用餐、住宿。"""
     cards = []
@@ -1150,6 +1168,7 @@ def build_line(d):
 
     chips = "".join('<span class="chip">%s</span>' % esc(c) for c in d["chips"])
     rhythm = ""
+    dep = depart_html(d["slug"])
     if d["slug"] in ITIN:
         itin = itin_detail(ITIN[d["slug"]])
     elif d.get("days"):
@@ -1232,6 +1251,8 @@ def build_line(d):
       <h2>每日行程</h2>
       {itin}
 
+      {dep}
+
       {extra_secs}
 
       <h2>行前须知</h2>
@@ -1264,7 +1285,7 @@ def build_line(d):
 </main>""".format(crumb=crumb, group=esc(region_name(d) if d["slug"] in REGION_OF else d["group"]),
                     h1=esc(d["h1"]), lead=esc(d["lead"]), itin=itin,
                     chips=chips, img=d["img"], alt=esc(d["alt"]), rhythm=rhythm, notes=notes,
-                    extra_secs=extra_secs, faqs=faqs, tel1=TEL1, asktxt=asktxt, rel=rel,
+                    dep=dep, extra_secs=extra_secs, faqs=faqs, tel1=TEL1, asktxt=asktxt, rel=rel,
                     catpath=CAT_PATH.get(ck, "/"), catname=CAT_NAME.get(ck, "其他"))
 
     page = (HEAD.format(title=esc(d["seo_title"]), desc=esc(d["desc"]), kw=esc(d["kw"]), site=SITE_NAME,
