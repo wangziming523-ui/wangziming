@@ -168,7 +168,7 @@ VISA_REGIONS = [
 ]
 
 _KIND_SID = {"america": "america", "europe": "europe", "middleeast": "middleeast",
-             "turkey": "middleeast", "caucasus": "caucasus",
+             "turkey": "middleeast", "caucasus": "caucasus", "europe_turkey": "europe",
              "africa": "africa", "asia": "asia", "oceania": "oceania"}
 for _p in POOL_LOADED:
     _sid = _KIND_SID.get(_p.get("kind"))
@@ -625,15 +625,15 @@ line(slug="south-africa-kruger-12", group="非洲",
 line(slug="turkey-egypt-15", group="中东非",
      h1="土耳其全境+埃及深度十五日：卡帕多奇亚洞穴酒店与金字塔红海",
      seo_title="土耳其埃及15日游｜卡帕多奇亚热气球棉花堡金字塔红海-大连逗游旅行网",
-     desc="成都天府集散土耳其+埃及十五日：伊斯坦布尔蓝色清真寺与博斯普鲁斯游船、卡帕多奇亚洞穴酒店与热气球、棉花堡、以弗所，埃及金字塔、卢克索神庙与红海度假，土耳其电子签+埃及落地签。电话13841124431。",
+     desc="成都天府集散土耳其+埃及十五日：伊斯坦布尔蓝色清真寺与博斯普鲁斯游船、卡帕多奇亚洞穴酒店与热气球、棉花堡、以弗所，埃及金字塔、卢克索神庙与红海度假，土耳其免签+埃及落地签。电话13841124431。",
      kw="土耳其埃及15日游,卡帕多奇亚,热气球,棉花堡,以弗所,埃及金字塔,卢克索,红海",
      img="images/turkey-egypt.jpg", alt="卡帕多奇亚热气球日出，土耳其埃及十五日线路",
      lead="一次走两国，把「地上」和「地下」的文明连起来：土耳其看罗马与奥斯曼的层叠，埃及看更早三千年的神庙与陵墓。中间用红海两天把节奏放慢。",
-     chips=["成都天府集散", "洞穴酒店一晚", "红海度假两晚", "电子签+落地签"],
+     chips=["成都天府集散", "洞穴酒店一晚", "红海度假两晚", "免签+落地签"],
      days=[], rhythm=[("D1", "成都天府集合，飞伊斯坦布尔。"),
                       ("D5", "卡帕多奇亚：热气球（自费）、格雷梅露天博物馆与洞穴酒店。"),
                       ("D11", "埃及：吉萨金字塔、狮身人面像与埃及博物馆。" )],
-     notes=["成都天府机场集散；土耳其电子签我社代办，埃及落地签由领队统一办理，随身带 25 美元现金。",
+     notes=["成都天府机场集散；土耳其对华免签随团入境，埃及落地签由领队统一办理，随身带 25 美元现金。",
             "卡帕多奇亚热气球为自费项目（约 250—300 美元），看天气决定，前一天傍晚确认是否起飞。",
             "土耳其夏季干热、卡帕多奇亚早晚凉，需带薄外套；埃及景区日晒强，帽子墨镜必备。",
             "进清真寺需脱鞋、女士备头巾；拍摄当地人先征得同意，军事设施禁止拍摄。",
@@ -1515,7 +1515,9 @@ def build_line(d):
     dep_place = "大连出发"
     _d0 = (ITIN.get(d["slug"], {}) or {}).get("days") or (d.get("days") or [])
     _c0 = _d0[0][1] if _d0 and len(_d0[0]) > 1 else ""
-    if "大连" in _c0:
+    if "大连" in _c0 and "北京" in _c0:
+        dep_place = "大连联运（北京中转）"
+    elif "大连" in _c0:
         dep_place = "大连出发"
     elif "北京" in _c0:
         dep_place = "北京集散"
@@ -3051,7 +3053,116 @@ for _d in L:
         _d["days"] = DAYS[_d["slug"]]
 
 
+
+# ---------------- 大连联运（北京中转）口径统一 ----------------
+_LEAD_RULES = [
+    ("北京直飞、大连联运", "大连联运（经北京中转）"),
+    ("北京集散 大连联运", "大连联运（北京中转）"),
+    ("国航北京集散", "国航大连联运（经北京中转）"),
+    ("北京集散", "大连联运（经北京中转）"),
+    ("北京直飞", "大连联运（经北京中转）直飞"),
+    ("北京往返", "大连联运（北京往返）"),
+    ("北京出发", "大连联运（经北京中转）出发"),
+]
+
+
+def _fix_chip(c):
+    c = (c or "").strip()
+    if "（" in c and c.count("（") > c.count("）"):
+        c = c[:c.rfind("（")].rstrip(" ·，、")
+    c = c.rstrip(" ·，、")
+    return c
+
+
+def _ly_str(s):
+    if not s:
+        return s
+    for a, b in _LEAD_RULES:
+        s = s.replace(a, b)
+    return s
+
+
+def _ly_city_first(c):
+    if c.startswith("北京 ✈ "):
+        return "大连 ✈ 北京 ✈ " + c[6:]
+    if c.startswith("北京集合"):
+        return "大连 ✈ 北京" + c[2:]
+    if c.startswith("东三省 / 北京集合"):
+        return "大连集合（经北京中转）" + c.split("集合", 1)[1]
+    if c.startswith("北京"):
+        return "大连 ✈ " + c
+    if c.startswith("各地 — 北京"):
+        return "大连 — 北京"
+    return c
+
+
+def _ly_city_last(c):
+    if c in ("抵达北京", "北京（抵达散团）"):
+        return "抵达北京 ✈ 大连" if c == "抵达北京" else "北京（转机）✈ 大连"
+    if c.startswith("抵达北京"):
+        return "抵达北京 ✈ 大连" + c[4:]
+    if c.endswith("✈ 北京") and not c.endswith("北京 ✈ 大连"):
+        return c + " ✈ 大连"
+    if c == "北京":
+        return "北京 ✈ 大连"
+    return c
+
+
+def _ly_body_first(t):
+    if not t or "大连" in t:
+        return t
+    return ("今日自大连周水子机场乘联运航班飞抵北京，与团队在首都机场会合"
+            "（联运航班时刻以出团通知为准）。\n" + t)
+
+
+def _ly_body_last(t):
+    if not t:
+        return t
+    if "返回大连" in t:
+        return t
+    for a in ("抵达北京首都国际机场", "抵达北京首都机场", "抵达北京"):
+        if a in t:
+            return t.replace(a, a + "，转乘联运航班返回大连", 1)
+    return t
+
+
+def apply_lianyun():
+    """把首日北京集合的线路统一成大连联运（经北京中转）口径。"""
+    for d in L:
+        if d["slug"] in ("visa", "custom"):
+            continue
+        src = ITIN.get(d["slug"]) or {}
+        days = src.get("days") or d.get("days")
+        if not days:
+            continue
+        c0 = days[0][1] if len(days[0]) > 1 else ""
+        if "大连" in c0:
+            continue
+        i_bj, i_sh = c0.find("北京"), c0.find("上海")
+        if i_bj < 0 or (0 <= i_sh < i_bj):
+            continue
+        nd = [list(x) for x in days]
+        nd[0][1] = _ly_city_first(nd[0][1])
+        nd[0][2] = _ly_body_first(nd[0][2])
+        nd[-1][1] = _ly_city_last(nd[-1][1])
+        nd[-1][2] = _ly_body_last(nd[-1][2])
+        nd = [tuple(x) for x in nd]
+        if src.get("days"):
+            src["days"] = nd
+        else:
+            d["days"] = nd
+    for d in L:
+        if d["slug"] in ("visa", "custom"):
+            continue
+        d["lead"] = _ly_str(d.get("lead"))
+        d["desc"] = _ly_str(d.get("desc"))
+        d["chips"] = [_ly_str(c) for c in d.get("chips", [])]
+    for d in L:
+        d["chips"] = [x for x in (_fix_chip(c) for c in d.get("chips", [])) if x]
+
+
 if __name__ == "__main__":
+    apply_lianyun()
     for d in L:
         build_line(d)
     build_index()

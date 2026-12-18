@@ -126,6 +126,7 @@ for r in rows:
     elif r["slug"].startswith("russia"): kind = "russia"
     elif r["slug"].startswith("uk"): kind = "uk"
     elif r["slug"] == "turkey-10": kind = "turkey"
+    elif r["slug"] == "greece-turkey-15": kind = "europe_turkey"
     if kind == "america":
         faqs = [("这个国家签证怎么办，需要本人面签吗？",
                  "美国、加拿大等需本人到使领馆录指纹/面签，我们先做材料预审与行程核对，再陪同或指导预约；出签后核对签证页信息。"),
