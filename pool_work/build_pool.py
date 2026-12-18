@@ -43,18 +43,23 @@ def eu_sub_for(slug, title):
     return "fir"
 
 def img_for(slug, title, kind):
-    if kind == "canada": return "images/usa-west.jpg"
-    if kind == "russia": return "images/europe-east.jpg"
+    if kind == "canada": return "images/canada-rockies.jpg"
+    if kind == "russia": return "images/russia.jpg"
     if kind == "uk": return "images/uk-ireland.jpg"
     s = slug + title
     if kind == "america":
         if "hawaii" in slug: return "images/hawaii.jpg"
         if "alaska" in slug: return "images/alaska.jpg"
+        if slug.startswith("southamerica") or slug.startswith("brazil"): return "images/south-america.jpg"
+        if slug.startswith("centralamerica") or slug.startswith("mexico") or slug.startswith("caribbean") \
+                or slug.startswith("us-mexico") or slug.startswith("usca-mexico"): return "images/caribbean.jpg"
         if "east" in slug: return "images/usa-east.jpg"
         return "images/usa-west.jpg"
     if "sp-port" in slug or "spain" in slug: return "images/spain-portugal.jpg"
     if "uk" in slug: return "images/uk-ireland.jpg"
-    if any(k in s for k in ["balkan", "serbia", "czech", "east-europe", "russia", "奥捷匈", "东欧"]):
+    if "sicily" in slug or "malta" in slug: return "images/sicily-malta.jpg"
+    if "balkan" in slug: return "images/balkan.jpg"
+    if any(k in s for k in ["serbia", "czech", "east-europe", "奥捷匈", "东欧"]):
         return "images/europe-east.jpg"
     if "greece" in slug: return "images/greece.jpg"
     if "turkey" in slug: return "images/turkey-egypt.jpg"
