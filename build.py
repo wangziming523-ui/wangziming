@@ -7,7 +7,7 @@ try:
     from depart import DEPART
 except Exception:
     DEPART = {}
-from blocks import promo_html, fee_html, visa_html, notice_html, depart_fallback, selfpay_html
+from blocks import promo_html, fee_html, visa_html, notice_html, depart_fallback, selfpay_html, kind_of
 
 try:
     from body_boost import BOOST_A
@@ -1547,11 +1547,12 @@ def build_line(d):
                 "nordic-16": "images/nordic.jpg"}
     # 非欧洲线路不能套 europe.jpg：按标题关键词 → 再按签证类型 → 最后才用分组兜底
     FIG_HINT = [("夏威夷", "images/hawaii.jpg"), ("阿拉斯加", "images/alaska.jpg"),
-                ("加勒比", "images/caribbean.jpg"), ("黄石", "images/usa-parks.jpg"),
+                ("加勒比", "images/caribbean.jpg"),
+                ("加拿大", "images/canada-rockies.jpg"), ("洛矶", "images/canada-rockies.jpg"),
+                ("黄石", "images/usa-parks.jpg"),
                 ("拱门", "images/usa-parks.jpg"), ("大峡谷", "images/usa-parks.jpg"),
                 ("美东", "images/usa-east.jpg"), ("纽约", "images/usa-east.jpg"),
                 ("尼亚加拉", "images/usa-east.jpg"),
-                ("加拿大", "images/canada-rockies.jpg"), ("洛矶", "images/canada-rockies.jpg"),
                 ("极光", "images/canada-rockies.jpg"),
                 ("英国", "images/uk-ireland.jpg"), ("爱尔兰", "images/uk-ireland.jpg"),
                 ("俄罗斯", "images/russia.jpg"), ("莫斯科", "images/russia.jpg"),
