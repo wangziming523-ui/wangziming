@@ -123,7 +123,7 @@ EU_SUB = [
 ]
 SUBGROUPS = {"europe": EU_SUB}
 
-OUT_SOON = ["大洋洲（澳新·斐济）", "非洲（埃及·南非·肯尼亚）", "中东（迪拜·土耳其）", "南北极·邮轮"]
+OUT_SOON = ["非洲（南非·摩洛哥·埃及）", "中东（土耳其·迪拜）", "中亚·高加索", "南北极·邮轮"]
 
 # 签证按洲
 VISA_REGIONS = [
@@ -210,11 +210,11 @@ def grouped_sections(items, regions, soon, id_prefix):
       </section>""" % (cls, id_prefix, sid, esc(name), len(got), cards))
     if soon:
         pills = "".join('<span class="soon-pill">%s</span>' % esc(x) for x in soon)
-        out.append("""      <section class="region-block soon">
+        out.append("""      <section class="region-block soon" id="%s-soon">
         <div class="region-head"><h2>筹备中</h2><span class="region-count">可先定制</span></div>
         <p class="note-sm">下面这些方向线路正在整理，暂时可以按需定制，报价与团期单独核算。</p>
         <div class="soon-wrap">%s</div>
-      </section>""" % pills)
+      </section>""" % (id_prefix, pills))
     return "\n".join(out)
 
 
@@ -1140,14 +1140,13 @@ def nav_html(active=""):
         <li class="has-sub"><a href="/guides.html"%s>主题游</a><div class="sub">%s</div></li>
         <li><a href="/custom.html"%s>定制旅行</a></li>
         <li><a href="/visa.html"%s>签证服务</a></li>
-        <li><a href="/guides.html"%s>旅游攻略</a></li>
       </ul>
     </nav>
     <a class="btn" href="tel:%s">打电话咨询</a>
   </div>
 </header>
 """ % (cls("domestic"), dom, cls("outbound"), out, cls("dalian"), dal,
-       cls("guides"), theme, cls("custom"), cls("visa"), cls("guides"), TEL1)
+       cls("guides"), theme, cls("custom"), cls("visa"), TEL1)
 
 FOOT = """<footer>
   <div class="wrap">
@@ -1212,14 +1211,24 @@ def depart_html(slug):
     dd = DEPART.get(slug)
     if not dd:
         return ""
-    head = "".join("<th>%s</th>" % h for h in ("出发日期", "参考价 / 人", "余位", "送签截止", "航班 / 出发地"))
-    rows = "".join(
-        '<tr><td class="n">%s</td><td>¥%s 起</td><td>%s</td><td>%s</td><td>%s</td></tr>'
-        % (esc(a), esc(b), esc(c), esc(d), esc(e)) for a, b, c, d, e in dd["rows"])
+    rows_all = dd["rows"]
+    # 送签截止全部缺失时不占一列，改在表下统一说明，表格更清爽
+    has_visa = any((r[3] or "").strip() not in ("", "以出团通知为准") for r in rows_all)
+    if has_visa:
+        head = "".join("<th>%s</th>" % h for h in ("出发日期", "参考价 / 人", "余位", "送签截止", "航班 / 出发地"))
+        rows = "".join(
+            '<tr><td class="n">%s</td><td>¥%s 起</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+            % (esc(a), esc(b), esc(c), esc(d), esc(e)) for a, b, c, d, e in rows_all)
+    else:
+        head = "".join("<th>%s</th>" % h for h in ("出发日期", "参考价 / 人", "余位", "航班 / 出发地"))
+        rows = "".join(
+            '<tr><td class="n">%s</td><td>¥%s 起</td><td>%s</td><td>%s</td></tr>'
+            % (esc(a), esc(b), esc(c), esc(e)) for a, b, c, d, e in rows_all)
     note = dd.get("note", "")
+    visa_note = "" if has_visa else "送签截止日以出团通知为准，报名后我们按团期倒排材料清单。"
     return ('<h2>可报团期</h2>\n      <div class="table-wrap"><table class="ptable"><thead><tr>%s</tr></thead>'
             '<tbody>%s</tbody></table></div>\n      <p class="ask-ps">%s 团期与价格随航司与舱位浮动，'
-            '最终以出团通知与合同为准；送签截止前需交齐材料。</p>' % (head, rows, esc(note)))
+            '最终以出团通知与合同为准；%s</p>' % (head, rows, esc(note), visa_note))
 
 
 def itin_detail(d):
@@ -1437,6 +1446,17 @@ def build_line(d):
     open(os.path.join(ROOT, "lines", d["slug"] + ".html"), "w", encoding="utf-8").write(page)
 
 
+def _clip(t, n=54):
+    if len(t) <= n:
+        return t
+    head = t[:n]
+    for sep in ("，", "。", "、", "；", "！", " "):
+        k = head.rfind(sep)
+        if k >= n - 16:
+            return head[:k] + "…"
+    return head.rstrip("，。、；") + "…"
+
+
 def card_html(d):
     return """        <article class="card">
           <a class="card-img" href="/lines/{slug}.html"><img src="/{img}" alt="{alt}" width="1200" height="800" loading="lazy"></a>
@@ -1450,7 +1470,7 @@ def card_html(d):
         group=esc((region_name(d) if d["slug"] in REGION_OF else d["group"])),
         card_title=esc(d["h1"].split("：")[0]),
         chips="".join("<span>%s</span>" % esc(c) for c in d["chips"][:2]),
-        points="".join("<li>%s</li>" % esc(p) for _, p in (d.get("rhythm") or [(x[0], x[2]) for x in d["days"][:3]])[:3]))
+        points="".join("<li>%s</li>" % esc(_clip(p)) for _, p in (d.get("rhythm") or [(x[0], x[2]) for x in d["days"][:3]])[:3]))
 
 
 GUIDES = [
@@ -1699,7 +1719,7 @@ def build_index():
     <div class="wrap hero-in">
       <div class="eyebrow">大连本地旅行社 · 一手资源 · 独立成团</div>
       <h1>大连旅行社 · 从大连出发<br>把假期交给<em>懂海的人</em></h1>
-      <p>大连逗游旅行网只做一件事：把一条线路的每个环节都落到实处。周边短途、国内长线、日韩东南亚、欧美拉美，加上签证代办与私人定制，一趟安排完。</p>
+      <p>大连逗游旅行网只做一件事：把一条线路的每个环节都落到实处。周边短途、国内长线、日韩东南亚、澳新与欧美，加上签证代办与私人定制，一趟安排完。</p>
       <div class="hero-cta">
         <a class="btn light" href="#tours">查看精选线路</a>
         <a class="btn on-dark" href="#contact">微信咨询 · 13841124431</a>
@@ -2199,10 +2219,10 @@ CAT_META = {
         desc="大连出发国内长线：云南昆明大理丽江、新疆伊犁北疆、张家界凤凰、呼伦贝尔草原、青甘大环线、桂林阳朔、三亚，纯玩可拼团可定制。电话13841124431。",
         kw="大连出发国内游,云南六日游,新疆八日游,张家界五日游,呼伦贝尔草原,青甘大环线,桂林阳朔,三亚"),
     "outbound": dict(
-        h1="出境游：按洲选，亚洲、欧洲、美洲",
-        title="出境旅游线路｜按洲选：亚洲欧洲美洲-大连逗游旅行网",
-        desc="大连出发出境游：日本关西关东北海道、韩国首尔、泰国曼谷芭提雅、越南岘港、新马、美西美东夏威夷阿拉斯加、法瑞意北欧东欧塞尔维亚，签证可代办。电话13841124431。",
-        kw="大连出境游,日本旅游,韩国首尔,泰国免签,越南岘港,新马旅游,美国旅游,欧洲旅游,申根签证"),
+        h1="出境游：按洲选，亚洲、欧洲、美洲、大洋洲",
+        title="出境旅游线路｜按洲选：亚洲欧洲美洲大洋洲-大连逗游旅行网",
+        desc="大连出发出境游：日本关西关东北海道、韩国首尔、泰国曼谷芭提雅、越南岘港、新马、澳新、美西美东夏威夷阿拉斯加、法瑞意北欧东欧塞尔维亚冰岛，签证可代办。电话13841124431。",
+        kw="大连出境游,日本旅游,韩国首尔,泰国免签,越南岘港,新马旅游,澳新旅游,澳大利亚旅游,新西兰旅游,美国旅游,欧洲旅游,申根签证"),
 }
 
 
@@ -2225,14 +2245,19 @@ def build_cat(key):
     intro = [i for k, n, p, i in CATS if k == key][0]
     items = [d for d in L if cat_of(d) == key]
     if key == "domestic":
-        sections = grouped_sections(items, DOM_REGIONS, DOM_SOON, "dom")
+        jchips = "".join('<a href="#dom-%s">%s</a>' % (sid, n) for n, sid, _ in DOM_REGIONS)
+        jchips += '<a href="#dom-soon">筹备中</a>'
+        jump = ('      <div class="region-jump">%s</div>\n' % jchips)
+        sections = jump + grouped_sections(items, DOM_REGIONS, DOM_SOON, "dom")
     elif key == "outbound":
         secs = grouped_sections(items, OUT_REGIONS, [], "out")
         soon = "".join('<span class="soon-pill">%s</span>' % esc(x) for x in OUT_SOON)
-        sections = secs + ("""
+        jchips = "".join('<a href="#out-%s">%s</a>' % (sid, gname) for gname, sid, slugs in OUT_REGIONS)
+        jchips += '<a href="#out-soon">筹备中</a>'
+        sections = ('      <div class="region-jump">%s</div>\n' % jchips) + secs + ("""
       <section class="region-block soon" id="out-soon">
         <div class="region-head"><h2>筹备中</h2><span class="region-count">可先定制</span></div>
-        <p class="note-sm">澳新、中东非、邮轮这类线路正在谈资源，确定团期后再单独上页。</p>
+        <p class="note-sm">非洲、中东、中亚与南北极邮轮正在谈资源，团期确认后单独上页；现在要去，可以按定制走。</p>
         <div class="soon-wrap">%s</div>
       </section>""" % soon)
     else:
