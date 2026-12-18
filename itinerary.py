@@ -693,3 +693,7 @@ DETAIL.update({
 # 澳新三条（UTS 产品详情转换）
 from au_data import AU as _AU
 DETAIL.update(_AU)
+
+# 非洲 / 中东四条（UTS 产品详情转换）
+from af_data import AF as _AF
+DETAIL.update(_AF)
