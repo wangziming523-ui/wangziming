@@ -7,6 +7,7 @@ try:
     from depart import DEPART
 except Exception:
     DEPART = {}
+from blocks import promo_html, fee_html, visa_html, notice_html, depart_fallback
 
 try:
     from body_boost import BOOST_A
@@ -1195,6 +1196,18 @@ def catlinks_html():
 
 
 
+def min_depart_price(slug):
+    """线路最低团期价（整数），用于立减到手价示例。"""
+    dd = DEPART.get(slug)
+    vals = []
+    for r in (dd or {}).get("rows", []):
+        try:
+            vals.append(int(str(r[1]).replace(",", "")))
+        except Exception:
+            pass
+    return min(vals) if vals else None
+
+
 def depart_html(slug):
     dd = DEPART.get(slug)
     if not dd:
@@ -1298,6 +1311,8 @@ def build_line(d):
     chips = "".join('<span class="chip">%s</span>' % esc(c) for c in d["chips"])
     rhythm = ""
     dep = depart_html(d["slug"])
+    if not dep and d["slug"] not in ("visa", "custom"):
+        dep = depart_fallback(d)
     if d["slug"] in ITIN:
         itin = itin_detail(ITIN[d["slug"]])
     elif d.get("days"):
@@ -1317,6 +1332,8 @@ def build_line(d):
 
     x = XTRA.get(d["slug"], {})
     extra_secs = []
+    if d["slug"] not in ("visa", "custom"):
+        extra_secs.append(promo_html(min_depart_price(d["slug"])))
     if x.get("who"):
         extra_secs.append('<h2>这条线适合谁</h2>\n      <ul class="note-list">%s</ul>'
                           % "".join("<li>%s</li>" % esc(t) for t in x["who"]))
@@ -1337,14 +1354,9 @@ def build_line(d):
         _b = _src.get(d["slug"])
         if _b:
             extra_secs.append(_b)
-    fee = FEE_TMPL.get(d.get("group"))
-    if fee:
-        extra_secs.append('<h2>费用包含与不含</h2>\n      <ul class="note-list">%s</ul>'
-                          % "".join("<li>%s</li>" % esc(t) for t in fee))
-    vk = (region_key(d) if XTRA else "欧洲")
-    visa = VISA_TMPL.get(vk)
-    if visa:
-        extra_secs.append('<h2>签证与证件</h2>\n      <p>%s</p>' % esc(visa))
+    extra_secs.append(fee_html(d))
+    extra_secs.append(visa_html(d))
+    extra_secs.append(notice_html(d))
     if x.get("best"):
         extra_secs.append('<h2>什么时候去最好</h2>\n      <p>%s</p>' % esc(x["best"]))
     extra_secs = "\n\n      ".join(extra_secs)
