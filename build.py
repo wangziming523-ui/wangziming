@@ -467,7 +467,7 @@ line(slug="iceland", group="欧美远途",
      seo_title="冰岛十日游｜斯奈山半岛蓝冰洞极光-大连逗游旅行网",
      desc="大连出发冰岛一地十日：斯奈山半岛、黄金圈、维克黑沙滩、蓝冰洞冰川徒步、蓝湖温泉与午夜极光游船，国航北京直飞、大连联运，含冰岛签证。电话13841124431。",
      kw="冰岛十日游,冰岛极光,蓝冰洞,斯奈山半岛,蓝湖温泉,冰岛签证",
-     img="images/nordic.jpg", alt="冰岛冰雪地貌与峡湾风光，冰岛一地十日线路",
+     img="images/iceland.jpg", alt="冰岛布迪尔黑教堂与雪山海岸，冰岛一地十日线路",
      lead="冰岛只有一条环岛主路，十天走东西全景刚好：雷克雅未克进，斯奈山、黄金圈、南岸、杰古沙龙湖一路向东，再回首都。九晚住在冰岛小镇，晚上出门就能守极光，不用每天长途折返。",
      chips=["20 人成团", "国航直飞", "大连联运", "含蓝冰洞与蓝湖"],
      days=[], 
@@ -1560,7 +1560,9 @@ def build_line(d):
                   "辽东山水": "images/mountain.jpg", "海岛": "images/island.jpg",
                   "亚洲近程": "images/asia.jpg", "欧美远途": "images/europe.jpg"}
     SLUG_FIG = {"usa-west-11": "images/usa-parks.jpg", "uk-study-13": "images/uk-ireland.jpg",
-                "nordic-16": "images/nordic.jpg"}
+                "nordic-16": "images/nordic.jpg",
+                "iceland": "images/iceland-lagoon.jpg",
+                "nordic-iceland-14": "images/iceland-lagoon.jpg"}
     # 非欧洲线路不能套 europe.jpg：按标题关键词 → 再按签证类型 → 最后才用分组兜底
     FIG_HINT = [("夏威夷", "images/hawaii.jpg"), ("阿拉斯加", "images/alaska.jpg"),
                 ("加勒比", "images/caribbean.jpg"),
