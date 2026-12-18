@@ -43,6 +43,9 @@ def eu_sub_for(slug, title):
     return "fir"
 
 def img_for(slug, title, kind):
+    if kind == "canada": return "images/usa-west.jpg"
+    if kind == "russia": return "images/europe-east.jpg"
+    if kind == "uk": return "images/uk-ireland.jpg"
     s = slug + title
     if kind == "america":
         if "hawaii" in slug: return "images/hawaii.jpg"
@@ -106,6 +109,10 @@ for r in rows:
         "国家公园门票、小费、内陆段行李托运费按当地标准另计。",
     ]
     kind = r["kind"]
+    # 非申根 / 非美签目的地细分，避免套用美签 B1/B2 或申根模板
+    if r["slug"].startswith("canada"): kind = "canada"
+    elif r["slug"].startswith("russia"): kind = "russia"
+    elif r["slug"].startswith("uk"): kind = "uk"
     if kind == "america":
         faqs = [("这个国家签证怎么办，需要本人面签吗？",
                  "美国、加拿大等需本人到使领馆录指纹/面签，我们先做材料预审与行程核对，再陪同或指导预约；出签后核对签证页信息。"),
