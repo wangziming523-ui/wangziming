@@ -9,6 +9,8 @@ LADDER = [(20000, 1000), (10000, 500)]
 
 
 def kind_of(d):
+    if d.get("kind"):
+        return d["kind"]
     g = d.get("group", "")
     slug = d.get("slug", "")
     if slug in ("usa-west", "usa-east", "usa-south", "hawaii", "alaska"):

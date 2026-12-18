@@ -67,6 +67,16 @@ def region_key_fallback(d):
 def line(**kw):
     L.append(kw)
 
+# ---- 池内待上线线路（自动生成，勿手改）----
+POOL_LOADED = []
+try:
+    from pool_work.pool_data import POOL as _POOL
+    for _p in _POOL:
+        line(**_p)
+    POOL_LOADED = _POOL
+except Exception as _e:
+    print("警告：POOL 未加载", _e)
+
 # ---------------- 栏目体系 ----------------
 # 六大栏目：国内 / 出境 / 大连旅游 / 定制旅行 / 签证服务 / 旅游攻略
 CATS = [
@@ -155,6 +165,20 @@ VISA_REGIONS = [
                                    ("土耳其", "询价", "电子签，材料简单")],
      ),
 ]
+
+_KIND_SID = {"america": "america", "europe": "europe", "middleeast": "middleeast",
+             "africa": "africa", "asia": "asia", "oceania": "oceania"}
+for _p in POOL_LOADED:
+    _sid = _KIND_SID.get(_p.get("kind"))
+    if not _sid:
+        continue
+    for _n, _s, _sl in OUT_REGIONS:
+        if _s == _sid and _p["slug"] not in _sl:
+            _sl.append(_p["slug"])
+    if _p.get("kind") == "europe":
+        for _sn, _ss, _ssl in EU_SUB:
+            if _ss == _p.get("eu_sub") and _p["slug"] not in _ssl:
+                _ssl.append(_p["slug"])
 
 REGION_OF = {}
 for _n, _sid, _slugs in DOM_REGIONS + OUT_REGIONS:
