@@ -2,6 +2,8 @@
 """大连逗游旅行网 · 站点生成器（首页 + 线路独立页 + sitemap）"""
 import os, json, html
 
+from itinerary import DETAIL as ITIN
+
 try:
     from body_boost import BOOST_A
 except Exception:
@@ -1059,6 +1061,34 @@ def catlinks_html():
     return " · ".join(parts)
 
 
+
+def itin_detail(d):
+    """逐日详细行程：每天分上午/下午/晚上，附车程、用餐、住宿。"""
+    cards = []
+    for row in d["days"]:
+        no, city, am, pm, ev, drive, meals, hotel = (list(row) + [""] * 8)[:8]
+        body = []
+        for lab, txt in (("上午", am), ("下午", pm), ("晚上", ev)):
+            if txt:
+                body.append('<dt>%s</dt><dd>%s</dd>' % (lab, esc(txt)))
+        meta = []
+        if drive:
+            meta.append('<span><b>车程</b>%s</span>' % esc(drive))
+        if meals:
+            meta.append('<span><b>用餐</b>%s</span>' % esc(meals))
+        if hotel:
+            meta.append('<span><b>住宿</b>%s</span>' % esc(hotel))
+        cards.append("""  <article class="iday">
+    <div class="iday-h"><span class="ino">%s</span><b>%s</b></div>
+    <dl>%s</dl>
+    %s
+  </article>""" % (esc(no), esc(city), "".join(body),
+                   ('<p class="iday-m">%s</p>' % "".join(meta)) if meta else ""))
+    note = d.get("note")
+    tail = '<p class="note-sm">%s</p>' % esc(note) if note else ""
+    return '<div class="itin-days">\n%s\n</div>\n      %s\n      <p class="note-sm">逐日安排为参考版本，航班时刻、酒店与景点顺序以出团通知单和当期行程单为准。</p>' % ("\n".join(cards), tail)
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -1112,7 +1142,9 @@ def build_line(d):
 
     chips = "".join('<span class="chip">%s</span>' % esc(c) for c in d["chips"])
     rhythm = ""
-    if d.get("days"):
+    if d["slug"] in ITIN:
+        itin = itin_detail(ITIN[d["slug"]])
+    elif d.get("days"):
         itin = itin_html(d["days"])
     else:
         rhythm = "".join('<li><b>%s</b><p>%s</p></li>' % (esc(b), esc(p)) for b, p in d["rhythm"])

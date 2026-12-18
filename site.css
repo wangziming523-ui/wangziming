@@ -400,3 +400,20 @@ table.itin td.h{width:140px;color:#6b7684}
 .region-block h3{font-family:"Noto Serif SC","Songti SC",serif;font-size:17px;margin:22px 0 8px;color:var(--sea)}
 .region-block h3:first-of-type{margin-top:16px}
 .prose h3{font-family:"Noto Serif SC","Songti SC",serif;font-size:18px;margin:24px 0 8px;color:var(--sea)}
+
+/* 逐日详细行程 */
+.itin-days{margin:18px 0 6px}
+.iday{border:1px solid #e6e8eb;border-radius:12px;padding:14px 16px;margin:0 0 12px;background:#fff}
+.iday-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.iday-h .ino{flex:0 0 auto;background:#0b5cad;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;letter-spacing:.5px}
+.iday-h b{font-size:16px;line-height:1.5}
+.iday dl{margin:0;display:grid;grid-template-columns:56px 1fr;row-gap:7px;column-gap:10px}
+.iday dt{color:#7a828b;font-size:13px;padding-top:2px}
+.iday dd{margin:0;font-size:15px;line-height:1.75;color:#2b3038}
+.iday-m{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 8px}
+.iday-m span{font-size:12.5px;color:#4a5560;background:#f3f6f9;border-radius:6px;padding:3px 8px}
+.iday-m b{color:#0b5cad;font-weight:600;margin-right:5px}
+@media(max-width:560px){
+ .iday dl{grid-template-columns:44px 1fr;column-gap:8px}
+ .iday dd{font-size:14.5px}
+}
