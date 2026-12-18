@@ -53,19 +53,24 @@ def img_for(slug, title, kind):
         if slug.startswith("southamerica") or slug.startswith("brazil"): return "images/south-america.jpg"
         if slug.startswith("centralamerica") or slug.startswith("mexico") or slug.startswith("caribbean") \
                 or slug.startswith("us-mexico") or slug.startswith("usca-mexico"): return "images/caribbean.jpg"
+        if "yellowstone" in slug: return "images/usa-parks.jpg"
         if "east" in slug: return "images/usa-east.jpg"
         return "images/usa-west.jpg"
     if "sp-port" in slug or "spain" in slug: return "images/spain-portugal.jpg"
     if "uk" in slug: return "images/uk-ireland.jpg"
     if "sicily" in slug or "malta" in slug: return "images/sicily-malta.jpg"
     if "balkan" in slug: return "images/balkan.jpg"
+    if slug == "germany-15": return "images/germany.jpg"
+    if slug == "france-10": return "images/france.jpg"
+    if slug == "nl-be-de-12": return "images/benelux.jpg"
+    if slug in ("italy-north-10", "museum-it-13"): return "images/italy.jpg"
     if any(k in s for k in ["serbia", "czech", "east-europe", "奥捷匈", "东欧"]):
         return "images/europe-east.jpg"
     if "greece" in slug: return "images/greece.jpg"
     if "turkey" in slug: return "images/turkey-egypt.jpg"
     if kind == "africa": return "images/south-africa.jpg"
     if kind == "middleeast": return "images/turkey-egypt.jpg"
-    return "images/europe.jpg"
+    return "images/alps-europe.jpg"
 
 def split_meta(meta):
     meals = drive = ""
