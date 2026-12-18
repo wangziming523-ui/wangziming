@@ -1070,6 +1070,14 @@ def itin_detail(d):
         body = []
         for lab, txt in (("上午", am), ("下午", pm), ("晚上", ev)):
             if txt:
+                for w in (lab, "傍晚", "次日"):
+                    if txt.startswith(w):
+                        txt = txt[len(w):].lstrip("，, 、")
+                        break
+                if lab == "下午":
+                    txt = txt.replace("。下午", "。").replace("，下午", "，")
+                if lab == "晚上":
+                    txt = txt.replace("。晚上", "。")
                 body.append('<dt>%s</dt><dd>%s</dd>' % (lab, esc(txt)))
         meta = []
         if drive:
