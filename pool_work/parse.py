@@ -71,6 +71,7 @@ SLUG = {
     "英伦欧陆16日": "uk-europe-16", "英爱威尔士高地16日": "uk-ireland-wales-16",
     "古堡12日": "castle-12", "古堡13日": "castle-13", "繁花13日": "fanhua-13",
     "希腊土耳其15日": "greece-turkey-15", "法瑞12日": "france-swiss-12", "荷比德12日": "nl-be-de-12",
+    "土耳其环线10日": "turkey-10", "摩尔曼斯克极光8日": "russia-murmansk-8",
 }
 
 # 新站已有、直接去重跳过
@@ -88,7 +89,8 @@ def parse_snippet(t):
         info[clean(m.group(1))] = clean(m.group(2))
     rec = [clean(x) for x in re.findall(r"<li>(.*?)</li>", t.split('dy-rec')[1], re.S)] if 'dy-rec' in t else []
     days = []
-    for blk in re.findall(r'<div class="dy-day">(.*?)</div>\s*(?=<div class="dy-day"|$)', t, re.S):
+    for blk in re.split(r'(?=<div class="dy-day">)', t):
+        if 'class="dy-day"' not in blk: continue
         no = re.search(r'class="d">(.*?)</span>', blk)
         ttl = re.search(r'class="ttl">(.*?)</div>', blk)
         meta = re.search(r'class="meta">(.*?)</div>', blk)
@@ -105,7 +107,12 @@ def parse_snippet(t):
 rows = []
 for d in sorted(glob.glob(D + "/行程单_*")):
     name = os.path.basename(d).replace("行程单_", "")
-    sp = os.path.join(d, "snippet.html"); ep = os.path.join(d, "SEO.json")
+    sp = os.path.join(d, "snippet.html")
+    if not (os.path.exists(sp) and os.path.getsize(sp) > 100):
+        bf = os.path.join(d, "body_final.html")
+        if os.path.exists(bf) and os.path.getsize(bf) > 100:
+            sp = bf
+    ep = os.path.join(d, "SEO.json")
     sn_ok = os.path.exists(sp) and os.path.getsize(sp) > 100
     seo = {}
     if os.path.exists(ep):

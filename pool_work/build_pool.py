@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """读 pool_data.json，清洗标题并组装成 build_line 需要的 d 字典，输出 pool_data.py。"""
 import os, re, json, html
+from extra_pool import EXTRA
 
 BASE = "/home/user/Doubao/chats/38454935084128770/repo"
 rows = json.load(open(os.path.join(BASE, "pool_work/pool_data.json"), encoding="utf-8"))
@@ -147,6 +148,9 @@ for r in rows:
         "kw": kw, "img": img, "alt": alt, "lead": lead,
         "chips": chips[:3], "notes": notes, "faqs": faqs, "days": days,
     })
+
+# 并入人工精读的 txt 补充条目
+POOL += EXTRA
 
 # 去重 slug（同 slug 合并，保留第一条）
 seen = {}

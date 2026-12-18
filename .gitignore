@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 ossutil_output/
 pool_work/pool_data.json
+pool_work/txt_data.json
