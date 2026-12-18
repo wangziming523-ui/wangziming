@@ -1006,11 +1006,26 @@ OUT_GROUPS = [
 ]
 
 
+ASIA_SUB = [
+    ("日韩", ["korea", "japan-kansai", "japan-kanto", "hokkaido"]),
+    ("东南亚", ["thailand", "thailand-chiangmai", "vietnam", "vietnam-nhatrang", "singapore"]),
+]
+
+
 def _out_links():
     by_slug = {x["slug"]: x for x in L}
     out = []
     for gname, sid, slugs in OUT_REGIONS:
         out.append('<a class="sub-h" href="/outbound.html#out-%s">%s</a>' % (sid, gname))
+        if sid == "asia":
+            for sname, sslugs in ASIA_SUB:
+                out.append('<a class="sub-sub" href="/outbound.html#out-asia">%s</a>' % sname)
+                for s in sslugs:
+                    x = by_slug.get(s)
+                    if x:
+                        out.append('<a href="/lines/%s.html">%s</a>'
+                                   % (x["slug"], esc(x["h1"].split("：")[0].split("｜")[0])))
+            continue
         if sid in SUBGROUPS:
             for sname, ssid, _ in SUBGROUPS[sid]:
                 out.append('<a class="sub-sub" href="/outbound.html#eu-%s">%s</a>' % (ssid, sname))
@@ -1029,10 +1044,24 @@ def _dom_links():
                    for name, sid, _ in DOM_REGIONS)
 
 
+THEME_LINKS = [
+    ("亲子家庭", "travel-with-kids"),
+    ("带父母出行", "travel-with-parents"),
+    ("海岛 · 闺蜜", "island-compare"),
+    ("周末短途", "dalian-weekend"),
+    ("季节出行", "season-calendar"),
+]
+
+
+def _theme_links():
+    return "".join('<a href="/guides/%s.html">%s</a>' % (s, n) for n, s in THEME_LINKS)
+
+
 def nav_html(active=""):
     dom = _dom_links()
     out = _out_links()
     dal = _line_links("dalian")
+    theme = _theme_links()
     cls = lambda k: ' class="on"' if active == k else ""
     return """<header>
   <div class="wrap nav">
@@ -1048,8 +1077,9 @@ def nav_html(active=""):
         <li class="has-sub"><a href="/domestic.html"%s>国内</a><div class="sub">%s</div></li>
         <li class="has-sub"><a href="/outbound.html"%s>出境</a><div class="sub wide">%s</div></li>
         <li class="has-sub"><a href="/dalian.html"%s>大连旅游</a><div class="sub">%s</div></li>
-        <li><a href="/lines/custom.html"%s>定制旅行</a></li>
-        <li><a href="/lines/visa.html"%s>签证服务</a></li>
+        <li class="has-sub"><a href="/guides.html"%s>主题游</a><div class="sub">%s</div></li>
+        <li><a href="/custom.html"%s>定制旅行</a></li>
+        <li><a href="/visa.html"%s>签证服务</a></li>
         <li><a href="/guides.html"%s>旅游攻略</a></li>
       </ul>
     </nav>
@@ -1057,7 +1087,7 @@ def nav_html(active=""):
   </div>
 </header>
 """ % (cls("domestic"), dom, cls("outbound"), out, cls("dalian"), dal,
-       cls("custom"), cls("visa"), cls("guides"), TEL1)
+       cls("guides"), theme, cls("custom"), cls("visa"), cls("guides"), TEL1)
 
 FOOT = """<footer>
   <div class="wrap">
@@ -1099,8 +1129,8 @@ document.addEventListener("click",function(e){{
 
 def catlinks_html():
     parts = ['<a href="%s">%s</a>' % (p, n) for _, n, p, _ in CATS]
-    parts += ['<a href="/lines/custom.html">定制旅行</a>',
-              '<a href="/lines/visa.html">签证服务</a>',
+    parts += ['<a href="/custom.html">定制旅行</a>',
+              '<a href="/visa.html">签证服务</a>',
               '<a href="/guides.html">旅游攻略</a>']
     return " · ".join(parts)
 
@@ -1505,6 +1535,7 @@ def build_index():
     ld = [{
         "@context": "https://schema.org", "@type": "TravelAgency",
         "name": SITE_NAME, "alternateName": "大连逗游", "url": BASE + "/",
+        "logo": BASE + "/apple-touch-icon.png", "image": BASE + "/images/hero-dalian.jpg",
         "description": "大连本地旅行社，专注大连出发的周边短途、国内长线与出境游，提供签证代办与定制旅行服务。",
         "telephone": ["+86-" + TEL1, "+86-" + TEL2], "priceRange": "¥¥",
         "address": {"@type": "PostalAddress", "addressCountry": "CN", "addressRegion": "辽宁省",
@@ -1524,16 +1555,16 @@ def build_index():
              "acceptedAnswer": {"@type": "Answer", "text": "主推线路均按纯玩无购物安排，行程单中会明确标注自费项目与购物点，签约前可逐条核对。"}}]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": "大连出发精选线路",
          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["h1"].split("：")[0],
-                              "url": BASE + "/lines/" + d["slug"] + ".html"} for i, d in enumerate(L)]}]
+                              "url": BASE + "/lines/" + d["slug"] + ".html"} for i, d in enumerate([x for x in L if x["slug"] not in ("visa", "custom")])]}]
 
     tiles = []
     for key, name, path, intro in CATS:
         n = len([d for d in L if cat_of(d) == key])
         tiles.append('<a class="tile" href="%s"><b>%s</b><span>%s</span><em>%d 条线路 →</em></a>'
                      % (path, esc(name), esc(intro), n))
-    tiles.append('<a class="tile svc" href="/lines/custom.html"><b>定制旅行</b>'
+    tiles.append('<a class="tile svc" href="/custom.html"><b>定制旅行</b>'
                  '<span>一对一排行程：先说人数、日期、预算与体力，再出两版方案。</span><em>看定制流程 →</em></a>')
-    tiles.append('<a class="tile svc" href="/lines/visa.html"><b>签证服务</b>'
+    tiles.append('<a class="tile svc" href="/visa.html"><b>签证服务</b>'
                  '<span>美签、日签、韩签、申根：材料预审、预约送签、面签辅导。</span><em>看签证说明 →</em></a>')
     tiles.append('<a class="tile svc" href="/guides.html"><b>旅游攻略</b>'
                  '<span>周末去哪、护照签证先后、海岛怎么选、几月走哪条线。</span><em>%d 篇攻略 →</em></a>'
@@ -2190,7 +2221,7 @@ def build_cat(key):
         <div><b>{count} 条线路，没找到合适的？</b><p>说清人数、日期与预算区间，我们出一版定制方案，不收费。</p></div>
         <div class="cta-actions">
           <a class="btn" href="tel:{tel1}">打电话 {tel1}</a>
-          <a class="btn ghost" href="/lines/custom.html">定制旅行</a>
+          <a class="btn ghost" href="/custom.html">定制旅行</a>
         </div>
       </div>
     </div>
@@ -2377,6 +2408,7 @@ def build_404():
 
 SVC_LD = {"@context": "https://schema.org", "@type": "TravelAgency",
           "name": SITE_NAME, "url": BASE + "/", "telephone": ["+86-" + TEL1, "+86-" + TEL2],
+          "logo": BASE + "/apple-touch-icon.png", "image": BASE + "/images/hero-dalian.jpg",
           "openingHours": "Mo-Su 09:00-21:00",
           "address": {"@type": "PostalAddress", "addressCountry": "CN", "addressRegion": "辽宁省",
                       "addressLocality": "大连市", "streetAddress": "中山区远大大厦B座2302"}}
