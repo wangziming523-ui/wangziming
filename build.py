@@ -3092,6 +3092,7 @@ def apply_lianyun():
             continue
         d["lead"] = _dep_norm(d.get("lead"))
         d["desc"] = _dep_norm(d.get("desc"))
+        d["kw"] = _dep_norm(d.get("kw"))
         seen, out = set(), []
         for c in d.get("chips", []):
             x = _dep_chip(c)
