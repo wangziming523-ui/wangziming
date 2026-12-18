@@ -697,3 +697,7 @@ DETAIL.update(_AU)
 # 非洲 / 中东四条（UTS 产品详情转换）
 from af_data import AF as _AF
 DETAIL.update(_AF)
+
+# 欧美三条（老站 91ly.cn 移动版产品详情转换）
+from m_data import US_EU as _M
+DETAIL.update(_M)

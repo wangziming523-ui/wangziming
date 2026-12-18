@@ -595,6 +595,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://new.91ly.cn/lines/usa-west-11.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/uk-study-13.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/nordic-16.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://new.91ly.cn/lines/usa-west.html</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
