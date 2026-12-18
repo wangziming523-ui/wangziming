@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """大连逗游旅行网 · 站点生成器（首页 + 线路独立页 + sitemap）"""
-import os, json, html
+import os, json, html, re
 
 from itinerary import DETAIL as ITIN
 try:
@@ -1511,22 +1511,8 @@ def build_line(d):
     dep = depart_html(d["slug"])
     if not dep and d["slug"] not in ("visa", "custom"):
         dep = depart_fallback(d)
-    # 出发地标签与首日城市对齐：分销线路多为北京集散，不硬套“大连出发”
-    dep_place = "大连出发"
-    _d0 = (ITIN.get(d["slug"], {}) or {}).get("days") or (d.get("days") or [])
-    _c0 = _d0[0][1] if _d0 and len(_d0[0]) > 1 else ""
-    if "大连" in _c0 and "北京" in _c0:
-        dep_place = "大连联运（北京中转）"
-    elif "大连" in _c0:
-        dep_place = "大连出发"
-    elif "北京" in _c0:
-        dep_place = "北京集散"
-    elif "上海" in _c0:
-        dep_place = "上海集散"
-    elif "广州" in _c0:
-        dep_place = "广州集散"
-    elif _c0:
-        dep_place = "大连出发" 
+    # 对外标签统一「大连起止」；真实集合城市与航班保留在行程正文与备注
+    dep_place = "大连起止"
     if d["slug"] in ITIN:
         itin = itin_detail(ITIN[d["slug"]])
     elif d.get("days"):
@@ -1697,7 +1683,7 @@ def _clip(t, n=54):
 def card_html(d):
     return """        <article class="card">
           <a class="card-img" href="/lines/{slug}.html"><img src="/{img}" alt="{alt}" width="1200" height="800" loading="lazy"></a>
-          <span class="tag">{group} · 大连出发</span>
+          <span class="tag">{group} · 大连起止</span>
           <h3><a href="/lines/{slug}.html">{card_title}</a></h3>
           <div class="meta">{chips}</div>
           <ul>{points}</ul>
@@ -3057,15 +3043,28 @@ for _d in L:
 
 
 # ---------------- 大连联运（北京中转）口径统一 ----------------
-_LEAD_RULES = [
-    ("北京直飞、大连联运", "大连联运（经北京中转）"),
-    ("北京集散 大连联运", "大连联运（北京中转）"),
-    ("国航北京集散", "国航大连联运（经北京中转）"),
-    ("北京集散", "大连联运（经北京中转）"),
-    ("北京直飞", "大连联运（经北京中转）直飞"),
-    ("北京往返", "大连联运（北京往返）"),
-    ("北京出发", "大连联运（经北京中转）出发"),
-]
+# 对外出发地统一口径：标签/导语写「大连起止」，真实集合城市与航班保留在行程正文
+_DEP_CARRIER = (r'(?:国航|东航MU|东航|加航AC|加航|大韩航空|大韩|海航HU|海航|海南航空|'
+                r'埃塞俄比亚航空|塞俄比亚航空|比亚航空ET|比亚ET|吉祥HO|吉祥|NZ新西兰航空|'
+                r'新西兰航空|川航|MU|CA|HO|AC|ET|HU|NZ)?')
+_DEP_CITY = r'(北京|上海|成都天府|成都|深圳宝安|深圳|广州|武汉|大连)'
+_DEP_SUFF = r'(集散|直飞往返|直飞|往返|出发|起止|联运(?:（[^）]*）)?)'
+# 后缀后可选再跟一段「目的地/航司 + 往返/直飞」碎片，一并清掉
+_DEP_TAIL = r'(?:[^\s，。；｜（）]{0,6}(?:往返|直飞))?'
+_DEP_RE = re.compile(_DEP_CARRIER + _DEP_CITY + _DEP_SUFF + _DEP_TAIL)
+
+
+def _dep_norm(s):
+    """把导语里的外地集散短语归一为「大连起止」，航班编号与目的地不动。"""
+    if not s:
+        return s
+    s = _DEP_RE.sub('大连起止', s)
+    # 合并连续重复的「大连起止」（同一句被两个规则各命中一次）
+    while re.search(r'大连起止[\s·，、]*大连起止', s):
+        s = re.sub(r'大连起止[\s·，、]*大连起止', '大连起止', s)
+    # 去掉大连起止前残留的孤立航司字母（如 ET大连起止 → 大连起止）
+    s = re.sub(r'[A-Z]{2,4}大连起止', '大连起止', s)
+    return s
 
 
 def _fix_chip(c):
@@ -3076,91 +3075,30 @@ def _fix_chip(c):
     return c
 
 
-def _ly_str(s):
-    if not s:
-        return s
-    for a, b in _LEAD_RULES:
-        s = s.replace(a, b)
-    return s
-
-
-def _ly_city_first(c):
-    if c.startswith("北京 ✈ "):
-        return "大连 ✈ 北京 ✈ " + c[6:]
-    if c.startswith("北京集合"):
-        return "大连 ✈ 北京" + c[2:]
-    if c.startswith("东三省 / 北京集合"):
-        return "大连集合（经北京中转）" + c.split("集合", 1)[1]
-    if c.startswith("北京"):
-        return "大连 ✈ " + c
-    if c.startswith("各地 — 北京"):
-        return "大连 — 北京"
-    return c
-
-
-def _ly_city_last(c):
-    if c in ("抵达北京", "北京（抵达散团）"):
-        return "抵达北京 ✈ 大连" if c == "抵达北京" else "北京（转机）✈ 大连"
-    if c.startswith("抵达北京"):
-        return "抵达北京 ✈ 大连" + c[4:]
-    if c.endswith("✈ 北京") and not c.endswith("北京 ✈ 大连"):
-        return c + " ✈ 大连"
-    if c == "北京":
-        return "北京 ✈ 大连"
-    return c
-
-
-def _ly_body_first(t):
-    if not t or "大连" in t:
-        return t
-    return ("今日自大连周水子机场乘联运航班飞抵北京，与团队在首都机场会合"
-            "（联运航班时刻以出团通知为准）。\n" + t)
-
-
-def _ly_body_last(t):
-    if not t:
-        return t
-    if "返回大连" in t:
-        return t
-    for a in ("抵达北京首都国际机场", "抵达北京首都机场", "抵达北京"):
-        if a in t:
-            return t.replace(a, a + "，转乘联运航班返回大连", 1)
-    return t
+def _dep_chip(c):
+    """标签 chip：含集散/联运的直接归一为「大连起止」。"""
+    c = _fix_chip(c)
+    if not c:
+        return c
+    if "集散" in c or "联运" in c:
+        return "大连起止"
+    return _dep_norm(c)
 
 
 def apply_lianyun():
-    """把首日北京集合的线路统一成大连联运（经北京中转）口径。"""
+    """对外出发地统一「大连起止」；行程正文保留原始单城市与航班，不插中转段。"""
     for d in L:
         if d["slug"] in ("visa", "custom"):
             continue
-        src = ITIN.get(d["slug"]) or {}
-        days = src.get("days") or d.get("days")
-        if not days:
-            continue
-        c0 = days[0][1] if len(days[0]) > 1 else ""
-        if "大连" in c0:
-            continue
-        i_bj, i_sh = c0.find("北京"), c0.find("上海")
-        if i_bj < 0 or (0 <= i_sh < i_bj):
-            continue
-        nd = [list(x) for x in days]
-        nd[0][1] = _ly_city_first(nd[0][1])
-        nd[0][2] = _ly_body_first(nd[0][2])
-        nd[-1][1] = _ly_city_last(nd[-1][1])
-        nd[-1][2] = _ly_body_last(nd[-1][2])
-        nd = [tuple(x) for x in nd]
-        if src.get("days"):
-            src["days"] = nd
-        else:
-            d["days"] = nd
-    for d in L:
-        if d["slug"] in ("visa", "custom"):
-            continue
-        d["lead"] = _ly_str(d.get("lead"))
-        d["desc"] = _ly_str(d.get("desc"))
-        d["chips"] = [_ly_str(c) for c in d.get("chips", [])]
-    for d in L:
-        d["chips"] = [x for x in (_fix_chip(c) for c in d.get("chips", [])) if x]
+        d["lead"] = _dep_norm(d.get("lead"))
+        d["desc"] = _dep_norm(d.get("desc"))
+        seen, out = set(), []
+        for c in d.get("chips", []):
+            x = _dep_chip(c)
+            if x and x not in seen:
+                seen.add(x)
+                out.append(x)
+        d["chips"] = out
 
 
 if __name__ == "__main__":
