@@ -125,6 +125,7 @@ OUT_REGIONS = [
     ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney"]),
     ("非洲", "africa", ["south-africa-10", "morocco-tunisia-15", "south-africa-kruger-12"]),
     ("中东", "middleeast", ["turkey-egypt-15"]),
+    ("高加索", "caucasus", []),
 ]
 # 欧洲二级分区（按产品线分：法意瑞 / 英国 / 西葡 / 东欧 / 北欧 / 南欧）
 EU_SUB = [
@@ -167,6 +168,7 @@ VISA_REGIONS = [
 ]
 
 _KIND_SID = {"america": "america", "europe": "europe", "middleeast": "middleeast",
+             "turkey": "middleeast", "caucasus": "caucasus",
              "africa": "africa", "asia": "asia", "oceania": "oceania"}
 for _p in POOL_LOADED:
     _sid = _KIND_SID.get(_p.get("kind"))
@@ -1543,7 +1545,30 @@ def build_line(d):
                   "亚洲近程": "images/asia.jpg", "欧美远途": "images/europe.jpg"}
     SLUG_FIG = {"usa-west-11": "images/usa-parks.jpg", "uk-study-13": "images/uk-ireland.jpg",
                 "nordic-16": "images/nordic.jpg"}
-    fig2 = SLUG_FIG.get(d["slug"]) or REGION_FIG.get(d.get("group"))
+    # 非欧洲线路不能套 europe.jpg：按标题关键词 → 再按签证类型 → 最后才用分组兜底
+    FIG_HINT = [("夏威夷", "images/hawaii.jpg"), ("阿拉斯加", "images/alaska.jpg"),
+                ("加勒比", "images/caribbean.jpg"), ("黄石", "images/usa-parks.jpg"),
+                ("拱门", "images/usa-parks.jpg"), ("大峡谷", "images/usa-parks.jpg"),
+                ("美东", "images/usa-east.jpg"), ("纽约", "images/usa-east.jpg"),
+                ("尼亚加拉", "images/usa-east.jpg"),
+                ("加拿大", "images/canada-rockies.jpg"), ("洛矶", "images/canada-rockies.jpg"),
+                ("极光", "images/canada-rockies.jpg"),
+                ("英国", "images/uk-ireland.jpg"), ("爱尔兰", "images/uk-ireland.jpg"),
+                ("俄罗斯", "images/russia.jpg"), ("莫斯科", "images/russia.jpg"),
+                ("高加索", "images/alps-europe.jpg"),
+                ("美国", "images/usa-west.jpg"), ("墨西哥", "images/usa-west.jpg")]
+    FIG_KIND = {"canada": "images/canada-rockies.jpg", "uk": "images/uk-ireland.jpg",
+                "russia": "images/russia.jpg", "caucasus": "images/alps-europe.jpg",
+                "turkey": "images/turkey-pamukkale.jpg"}
+    _h1 = d.get("h1", "")
+    fig2 = SLUG_FIG.get(d["slug"])
+    if not fig2:
+        for _kw, _fg in FIG_HINT:
+            if _kw in _h1:
+                fig2 = _fg
+                break
+    if not fig2:
+        fig2 = FIG_KIND.get(kind_of(d)) or REGION_FIG.get(d.get("group"))
     if fig2 and fig2 != d.get("img"):
         extra_secs.append('<figure class="mid-fig">\n        <img src="/%s" alt="%s沿线风景" '
                           'width="1200" height="800" loading="lazy">\n        <figcaption>%s</figcaption>\n      </figure>'

@@ -28,12 +28,15 @@ EURO = ["法瑞意", "法国", "意大利", "瑞士", "德国", "德法瑞意", 
         "古堡", "城堡"]
 AFR = ["南非", "克鲁格", "摩洛哥", "突尼斯", "肯尼亚", "非洲"]
 ME = ["土耳其", "埃及", "中东"]
+CAUC = ["高加索", "格鲁吉亚", "亚美尼亚", "阿塞拜疆", "第比利斯", "埃里温", "巴库",
+        "舍基", "西格纳吉", "卡兹别吉", "塞凡湖", "姆茨赫塔", "戈布斯坦"]
 
 def group_of(name, title):
     s = name + title
     if any(k in s for k in AMER): return "欧美远途", "america"
     if any(k in s for k in AFR): return "非洲", "africa"
     if "希腊" in s: return "欧美远途", "europe"
+    if any(k in s for k in CAUC): return "高加索", "caucasus"
     me_hit = [k for k in ME if k in s and not (k == "土耳其" and "土耳其航空" in s)]
     if me_hit: return "中东非", "middleeast"
     if any(k in s for k in EURO): return "欧美远途", "europe"
@@ -72,6 +75,7 @@ SLUG = {
     "古堡12日": "castle-12", "古堡13日": "castle-13", "繁花13日": "fanhua-13",
     "希腊土耳其15日": "greece-turkey-15", "法瑞12日": "france-swiss-12", "荷比德12日": "nl-be-de-12",
     "土耳其环线10日": "turkey-10", "摩尔曼斯克极光8日": "russia-murmansk-8",
+    "高加索三国14日": "caucasus-3-11",
 }
 
 # 新站已有、直接去重跳过
