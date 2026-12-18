@@ -93,6 +93,14 @@ try:
 except Exception as _e:
     print("警告：EXTRA_AMER 未加载", _e)
 
+try:
+    from pool_work.extra_eu2 import EXTRA_EU2 as _EXEU2
+    for _p in _EXEU2:
+        line(**_p)
+    POOL_LOADED = POOL_LOADED + _EXEU2
+except Exception as _e:
+    print("警告：EXTRA_EU2 未加载", _e)
+
 # ---------------- 栏目体系 ----------------
 # 六大栏目：国内 / 出境 / 大连旅游 / 定制旅行 / 签证服务 / 旅游攻略
 CATS = [
