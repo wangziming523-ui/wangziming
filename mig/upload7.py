@@ -20,6 +20,7 @@ def up(src, dst):
 
 
 def get(url):
+    url = url + ('&' if '?' in url else '?') + 'v=%d' % __import__('time').time()
     r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
     return urllib.request.urlopen(r, timeout=60).read().decode('utf-8', 'ignore')
 

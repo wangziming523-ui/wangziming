@@ -22,6 +22,12 @@ try:
 except Exception:
     MIG3 = {}
 try:
+    from au_mig8 import MIG8, MIGDEP8
+    for _k, _v in MIGDEP8.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIG8, MIGDEP8 = {}, {}
+try:
     from au_mig7 import MIG7, MIGDEP7
     for _k, _v in MIGDEP7.items():
         DEPART.setdefault(_k, _v)
@@ -159,7 +165,7 @@ OUT_REGIONS = [
                      "thailand", "thailand-chiangmai", "vietnam", "vietnam-nhatrang",
                      "singapore"]),
     ("欧洲", "europe", ["europe", "europe-13", "spain-portugal", "uk-ireland", "uk-study-13",
-                     "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"]),
+                     "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + list(MIG8.keys())),
     ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska"]),
     ("签证服务", "visa", list(MIG4.keys())),
     ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12"] + list(MIG2.keys()) + list(MIG3.keys()) + list(MIG5.keys())),
@@ -173,8 +179,8 @@ EU_SUB = [
     ("英国", "uk", ["uk-ireland", "uk-study-13"]),
     ("西葡", "sp", ["spain-portugal"]),
     ("荷比德", "nl", ["holland-11"]),
-    ("东欧", "ee", ["europe-east", "serbia", "east-europe-15", "balkan-5-12", "balkan-10-22"]),
-    ("北欧", "nordic", ["nordic", "nordic-16", "iceland", "nordic-tallinn-15"]),
+    ("东欧", "ee", ["europe-east", "serbia", "east-europe-15", "balkan-5-12", "balkan-10-22", "caucasus-3-16"]),
+    ("北欧", "nordic", ["nordic", "nordic-16", "iceland", "nordic-tallinn-15", "faroes-iceland-greenland-23"]),
     ("南欧·地中海", "south", ["greece", "greece-zakynthos-10"]),
 ]
 SUBGROUPS = {"europe": EU_SUB}
@@ -3315,6 +3321,12 @@ for _s, _v in MIG3.items():
          h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
          img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
          days=[], rhythm=_v["rhythm"], notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in MIG8.items():
+    line(slug=_s, group=_v["grp"],
+         h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
+         img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
+         days=_v["days"], notes=_v["notes"], faqs=_v["faqs"])
 
 for _s, _v in MIG7.items():
     line(slug=_s, group=_v["grp"],
