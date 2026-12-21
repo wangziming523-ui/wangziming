@@ -1879,16 +1879,27 @@ def build_index():
     picks = "\n".join(card_html(d) for d in L
                       if d["slug"] in ("lvshunkou", "dandong", "yunnan", "qinghai", "japan-kansai", "europe"))
     _grp = [("大连周边", ["大连周边", "辽东山水", "海岛"]), ("国内长线", ["国内长线"]),
-            ("出境", ["亚洲近程", "欧美远途"])]
+            ("出境", ["亚洲近程", "欧美远途", "澳新", "非洲", "中东非"])]
+    try:
+        _extra = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_lines.json"), encoding="utf-8"))
+    except Exception:
+        _extra = []
     _blocks = []
+    _total = 0
     for _title, _gs in _grp:
         _items = [d for d in L if d.get("group") in _gs and d["slug"] not in ("visa", "custom")]
-        if not _items:
-            continue
         _links = "".join('<li><a href="/lines/%s.html">%s</a></li>' % (d["slug"], esc(d["h1"].split("：")[0]))
                          for d in _items)
+        _n = len(_items)
+        if _title == "出境" and _extra:
+            _links += "".join('<li><a href="%s">%s</a></li>' % (e["href"], esc(e["title"])) for e in _extra)
+            _n += len(_extra)
+        if not _n:
+            continue
+        _total += _n
         _blocks.append('<div class="all-col"><h3>%s</h3><ul>%s</ul></div>' % (_title, _links))
     alllinks = '<div class="all-grid">%s</div>' % "".join(_blocks)
+    ALL_COUNT = _total
     groups = tiles
 
     guides = "".join(
@@ -2161,7 +2172,7 @@ def build_index():
 </body>
 </html>
 """.format(ld=json.dumps(ld, ensure_ascii=False, indent=1), nav=nav_html("home"),
-           tiles=tiles, picks=picks, guides=guides, alllinks=alllinks, count=len(L))
+           tiles=tiles, picks=picks, guides=guides, alllinks=alllinks, count=ALL_COUNT)
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page)
 
 
