@@ -52,10 +52,18 @@ def prop(h, name):
 
 def parse(h):
     days = []
-    for m in re.finditer(r'<div class="dy-day"><div class="badge"><span class="d">D(\d+)</span>'
-                         r'.*?<div class="ttl">(.*?)</div><div class="meta">(.*?)</div>'
-                         r'<div class="desc">(.*?)</div>', h, re.S):
-        no, ttl, meta, desc = m.group(1), clean(txt(m.group(2))), clean(txt(m.group(3))), clean(flat(txt(m.group(4))))
+    for part in h.split('<div class="dy-day">')[1:]:
+        m = re.search(r'class="d">D(\d+)', part)
+        if not m:
+            continue
+        t = re.search(r'<div class="ttl">(.*?)</div>', part, re.S)
+        mt = re.search(r'<div class="meta">(.*?)</div>', part, re.S)
+        ds = re.search(r'<div class="desc">(.*?)</div>', part, re.S)
+        no = m.group(1)
+        ttl = clean(txt(t.group(1))) if t else ''
+        meta = clean(txt(mt.group(1))) if mt else ''
+        desc = clean(flat(txt(ds.group(1)))) if ds else ''
+
         meal, stay = '', ''
         mm = re.search(r'用餐[：:]\s*([^；;]+)', meta)
         if mm:
