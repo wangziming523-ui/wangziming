@@ -1879,14 +1879,20 @@ def build_index():
     picks = "\n".join(card_html(d) for d in L
                       if d["slug"] in ("lvshunkou", "dandong", "yunnan", "qinghai", "japan-kansai", "europe"))
     _grp = [("大连周边", ["大连周边", "辽东山水", "海岛"]), ("国内长线", ["国内长线"]),
-            ("出境", ["亚洲近程", "欧美远途", "澳新", "非洲", "中东非"])]
+            ("亚洲近程", ["亚洲近程"]), ("欧美远途", ["欧美远途"]),
+            ("澳新", ["澳新"]), ("非洲", ["非洲"]), ("中东非", ["中东非"])]
     try:
         _extra = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_lines.json"), encoding="utf-8"))
     except Exception:
         _extra = []
     _THD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "th")
 
+    def _short(_t):
+        _t = re.split(r"｜|\|", _t)[0].strip()
+        return _t if len(_t) <= 26 else _t[:25] + "…"
+
     def _all_li(_slug, _title):
+        _title = _short(esc(_title))
         _img = ('<img src="/images/th/%s.jpg" alt="" width="62" height="42" loading="lazy" decoding="async">' % _slug) \
             if os.path.exists(os.path.join(_THD, _slug + ".jpg")) else ""
         return '<li><a href="/lines/%s.html">%s<span>%s</span></a></li>' % (_slug, _img, _title)
@@ -1897,7 +1903,7 @@ def build_index():
         _items = [d for d in L if d.get("group") in _gs and d["slug"] not in ("visa", "custom")]
         _links = "".join(_all_li(d["slug"], esc(d["h1"].split("：")[0])) for d in _items)
         _n = len(_items)
-        if _title == "出境" and _extra:
+        if _title == "中东非" and _extra:
             _links += "".join(_all_li(re.findall(r"/lines/([^/.]+)", e["href"])[0], esc(e["title"])) for e in _extra)
             _n += len(_extra)
         if not _n:
