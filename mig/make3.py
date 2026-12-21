@@ -21,6 +21,14 @@ SELF = ('签证', '领区', '材料', '出签', '加签', '拒签', '护照', '�
         '预约', '面签', '递签', '录指纹', '行程单', '机票', '酒店', '保险')
 
 
+def scrub(x):
+    x = re.sub(r'(咨询热线|联系电话|电话|热线)\s*[：:]?\s*[\d(（][\d\-/\s（）()]*\s*(（?微信同号）?)?', '', x)
+    x = re.sub(r'18910375300|13841124431\s*189', '', x)
+    x = re.sub(r'超高过签率|超高|独家|百度收录权威攻略点击即查', '', x)
+    x = re.sub(r'\+[，,]', '，', x)
+    x = re.sub(r'[！!，,]{2,}', '！', x)
+    x = re.sub(r'[！!]\s*[！!]', '！', x).replace('！。', '。')
+    return x.strip(' ，、！:：')
 def blocks(f):
     h = open(os.path.join(SRC, f), encoding='utf-8', errors='ignore').read()
     h = re.sub(r'<script[^>]*>.*?</script>|<style[^>]*>.*?</style>', '', h, flags=re.S)
@@ -41,7 +49,7 @@ def blocks(f):
         x = re.sub(r'(我社)+', '我社', x).strip('}{ ')
         if x[:1] in '}{':
             continue
-        out.append(re.sub(r'\s+', ' ', x))
+        out.append(re.sub(r'\s+', ' ', scrub(x)))
     seen, u = set(), []
     for x in out:
         k = re.sub(r'\W', '', x)[:36]
@@ -61,6 +69,7 @@ def meta(f):
     for b, r in BAN:
         d = d.replace(b, r)
     d = re.sub(r'(我社)+', '我社', d)
+    d = scrub(d)
     return t, re.sub(r'\s+', ' ', d).strip()
 
 
@@ -100,10 +109,15 @@ def chips_of(t, d):
     o = []
     for seg in re.split(r'[，。、＋+｜|（(]', t + '，' + d):
         seg = seg.strip(' ）)')
-        if 2 <= len(seg) <= 12 and seg not in o:
+        if 2 <= len(seg) <= 12 and seg not in o and seg not in ('微信同号', '电话', '热线', '咨询') and not re.search(r'\d{6,}', seg):
             o.append(seg)
         if len(o) == 5:
             break
+    for seg in ['一年多次往返', '全国领区受理', '材料预审', '拒签退费', '电调指导', '代办翻译']:
+        if len(o) >= 5:
+            break
+        if seg not in o:
+            o.append(seg)
     return o
 
 
