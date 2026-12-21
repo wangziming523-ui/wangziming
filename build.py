@@ -3397,7 +3397,84 @@ for _d in L:
         _d["days"] = DAYS[_d["slug"]]
 
 
+# ---------------- 大连联运口径统一 ----------------
+# 对外出发地统一口径：标签/导语写「大连起止」，真实集合城市与航班保留在行程正文
+_DEP_CARRIER = (r'(?:国航|东航MU|东航|加航AC|加航|大韩航空|大韩|海航HU|海航|海南航空|'
+                r'埃塞俄比亚航空|塞俄比亚航空|比亚航空ET|比亚ET|吉祥HO|吉祥|NZ新西兰航空|'
+                r'新西兰航空|川航|MU|CA|HO|AC|ET|HU|NZ)?')
+_DEP_CITY = r'(北京|上海浦东|上海|成都天府|成都|深圳宝安|深圳|广州|武汉|长沙|大连)'
+_DEP_SUFF = r'(集散|出境|直飞往返|直飞|往返|出发|起止|联运(?:（[^）]*）)?)'
+_DEP_TAIL = r'(?:[^\s，。；｜（）]{0,6}(?:往返|直飞))?'
+_DEP_RE = re.compile(_DEP_CARRIER + _DEP_CITY + _DEP_SUFF + _DEP_TAIL)
+
+
+def _dep_norm(s):
+    """把导语里的外地集散短语归一为「大连起止」，航班编号与目的地不动。"""
+    if not s:
+        return s
+    # 多城市连写集散（如「全国联运广州长沙集散」「广州长沙集散」）整体归一
+    s = re.sub(r'全国联运?(?:北京|上海|成都|深圳|广州|武汉|长沙){2,4}集散', '大连起止', s)
+    s = _DEP_RE.sub('大连起止', s)
+    # 合并连续重复的「大连起止」（同一句被两个规则各命中一次）
+    while re.search(r'大连起止[\s·，、]*大连起止', s):
+        s = re.sub(r'大连起止[\s·，、]*大连起止', '大连起止', s)
+    # 去掉大连起止前残留的孤立航司字母（如 ET大连起止 → 大连起止）
+    s = re.sub(r'[A-Z]{2,4}大连起止', '大连起止', s)
+    # 清掉「X经大连起止」残留的城市经（如 上海经大连起止 → 大连起止）
+    s = re.sub(r'(?:北京|上海|成都|深圳|广州|武汉)经大连起止', '大连起止', s)
+    # 导语里的全国联运碎片（团期表/正文不走此函数）
+    s = s.replace('含全国联运与', '含')
+    s = re.sub(r'(?:支持|含)全国(?:城市)?联运', '', s)
+    # 清掉句尾孤立的航司残片（如 「，MU 东航。」）
+    s = re.sub(r'，\s*(?:[A-Z]{2}\s*)?(?:东航|国航|海航|加航|大韩航空|大韩|海南航空|新西兰航空|埃塞俄比亚航空|吉祥|川航|新西兰)。', '。', s)
+    # 「大连起止飞旧金山」读起来生硬，补顿号断开
+    s = s.replace('大连起止飞', '大连起止，飞')
+    # 清理空括号与多余标点
+    s = re.sub(r'（\s*）', '', s)
+    s = re.sub(r'（\s*，', '（', s)
+    s = re.sub(r'，\s*）', '）', s)
+    s = re.sub(r'[，,、]\s*[，,、]', '，', s)
+    s = re.sub(r'[，,、]\s*：', '：', s)
+    return s
+
+
+def _fix_chip(c):
+    c = (c or "").strip()
+    if "（" in c and c.count("（") > c.count("）"):
+        c = c[:c.rfind("（")].rstrip(" ·，、")
+    c = c.rstrip(" ·，、")
+    return c
+
+
+def _dep_chip(c):
+    """标签 chip：含集散/联运的直接归一为「大连起止」。"""
+    c = _fix_chip(c)
+    if not c:
+        return c
+    if "集散" in c or "联运" in c or "中转" in c or ("出境" in c and any(x in c for x in ("北京", "上海", "成都", "深圳", "广州", "武汉"))):
+        return "大连起止"
+    return _dep_norm(c)
+
+
+def apply_lianyun():
+    """对外出发地统一「大连起止」；行程正文保留原始单城市与航班，不插中转段。"""
+    for d in L:
+        if d["slug"] in ("visa", "custom"):
+            continue
+        d["lead"] = _dep_norm(d.get("lead"))
+        d["desc"] = _dep_norm(d.get("desc"))
+        d["kw"] = _dep_norm(d.get("kw"))
+        seen, out = set(), []
+        for c in d.get("chips", []):
+            x = _dep_chip(c)
+            if x and x not in seen:
+                seen.add(x)
+                out.append(x)
+        d["chips"] = out
+
+
 if __name__ == "__main__":
+    apply_lianyun()
     for d in L:
         build_line(d)
     build_index()
