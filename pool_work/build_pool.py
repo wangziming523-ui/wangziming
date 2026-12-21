@@ -47,6 +47,7 @@ def img_for(slug, title, kind):
     if kind == "canada": return "images/canada-rockies.jpg"
     if kind == "russia": return "images/russia.jpg"
     if kind == "uk": return "images/uk-ireland.jpg"
+    if kind == "caucasus": return "images/mountain.jpg"
     s = slug + title
     if kind == "america":
         if "hawaii" in slug: return "images/hawaii.jpg"
@@ -124,6 +125,8 @@ for r in rows:
     if r["slug"].startswith("canada"): kind = "canada"
     elif r["slug"].startswith("russia"): kind = "russia"
     elif r["slug"].startswith("uk"): kind = "uk"
+    elif r["slug"] == "turkey-10": kind = "turkey"
+    elif r["slug"] == "greece-turkey-15": kind = "europe_turkey"
     if kind == "america":
         faqs = [("这个国家签证怎么办，需要本人面签吗？",
                  "美国、加拿大等需本人到使领馆录指纹/面签，我们先做材料预审与行程核对，再陪同或指导预约；出签后核对签证页信息。"),
@@ -132,8 +135,8 @@ for r in rows:
         faqs = [("申根签证需要哪些材料，提前多久办？",
                  "一般需护照、照片、在职或在校证明、财力证明、行程与酒店订单；建议提前 6—8 周启动，按主要停留国送签并录指纹。"),
                 ("跟团行程里有自由活动时间吗？", "核心景点统一游览，部分傍晚或市区留有自由活动时段；自费项目单独列明，不强制参加。")]
-    elif kind in ("africa", "middleeast"):
-        faqs = [("非洲/中东线路签证怎么办？", "部分国家对中国免签或落地签，团队签由我们代办；护照有效期需 6 个月以上、留足空白页，具体按线路要求准备。"),
+    elif kind in ("africa", "middleeast", "turkey", "caucasus"):
+        faqs = [("非洲/中东线路签证怎么办？", "部分国家对中国免签、电子签或落地签，团队材料由我们代办；护照有效期需 6 个月以上、留足空白页，具体按线路要求准备。"),
                 ("当地气候和装备要注意什么？", "热带与沙漠地区日照强，备防晒、墨镜与合适鞋服；冬季高原与山区早晚偏凉，需加外套。")]
     else:
         faqs = [("报名需要提前多久？", "长线建议提前 6—8 周锁定团期与机位，签证预留充足时间；临近出发视余位情况安排。"),
