@@ -913,6 +913,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://new.91ly.cn/lines/uk-ireland-13.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/greece-turkey-15.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/switzerland-3peaks-11.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://new.91ly.cn/lines/spain-portugal-14.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -920,6 +938,12 @@
   </url>
   <url>
     <loc>https://new.91ly.cn/lines/italy-sicily-15.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://new.91ly.cn/lines/france-switzerland-12.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
