@@ -22,6 +22,12 @@ try:
 except Exception:
     MIG3 = {}
 try:
+    from au_mig5 import MIG5, MIGDEP5
+    for _k, _v in MIGDEP5.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIG5, MIGDEP5 = {}, {}
+try:
     from au_mig2 import MIG2, MIGDEP2
     for _k, _v in MIGDEP2.items():
         DEPART.setdefault(_k, _v)
@@ -144,7 +150,7 @@ OUT_REGIONS = [
                      "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"]),
     ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska"]),
     ("签证服务", "visa", list(MIG4.keys())),
-    ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12"] + list(MIG2.keys()) + list(MIG3.keys())),
+    ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12"] + list(MIG2.keys()) + list(MIG3.keys()) + list(MIG5.keys())),
     ("非洲", "africa", ["south-africa-10", "morocco-tunisia-15", "south-africa-kruger-12"]),
     ("中东", "middleeast", ["turkey-egypt-15"]),
 ]
@@ -3295,6 +3301,12 @@ for _s, _v in MIG3.items():
          h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
          img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
          days=[], rhythm=_v["rhythm"], notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in MIG5.items():
+    line(slug=_s, group="澳新",
+         h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
+         img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
+         days=_v["days"], notes=_v["notes"], faqs=_v["faqs"], **({"kind": _v["kind"]} if "kind" in _v else {}))
 
 for _s, _v in MIG2.items():
     line(slug=_s, group="澳新",

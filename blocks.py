@@ -429,6 +429,13 @@ def fee_html(d):
             '自费项目在行程中会单独列明，绝不强推。</p>' % (li(inc), li(exc)))
 
 
+# 新西兰单国线路复用大洋洲模板（签证/费用/注意事项三处同形）
+VISA.setdefault("oceania_nz", ("新西兰访客签证（NZeTA 电子授权 + 访客签）",
+                                [i for i in VISA["oceania"][1] if not ('ADS' in i or '澳洲' in i)]))
+FEE.setdefault("oceania_nz", tuple([[x for x in part if not ('ADS' in x or '澳洲' in x)] for part in FEE["oceania"]]))
+NOTICE.setdefault("oceania_nz", NOTICE["oceania"])
+
+
 def visa_html(d):
     title, items = VISA[kind_of(d)]
     li = "".join('<li><span class="ck">□</span>%s</li>' % t for t in items)
