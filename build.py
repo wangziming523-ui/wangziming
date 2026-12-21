@@ -7,6 +7,18 @@ try:
     from depart import DEPART
 except Exception:
     DEPART = {}
+try:
+    from au_mig import MIG, MIGDEP
+    for _k, _v in MIGDEP.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIG, MIGDEP = {}, {}
+try:
+    from au_mig2 import MIG2, MIGDEP2
+    for _k, _v in MIGDEP2.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIG2, MIGDEP2 = {}, {}
 from blocks import promo_html, fee_html, visa_html, notice_html, depart_fallback, selfpay_html
 
 try:
@@ -122,7 +134,7 @@ OUT_REGIONS = [
     ("欧洲", "europe", ["europe", "europe-13", "spain-portugal", "uk-ireland", "uk-study-13",
                      "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"]),
     ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska"]),
-    ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25"]),
+    ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12"] + list(MIG2.keys())),
     ("非洲", "africa", ["south-africa-10", "morocco-tunisia-15", "south-africa-kruger-12"]),
     ("中东", "middleeast", ["turkey-egypt-15"]),
 ]
@@ -3124,6 +3136,61 @@ line(slug="aus-nz-tasmania-25", group="澳新",
             "多了塔斯马尼亚整段（霍巴特、亚瑟港、比舍诺、摇篮山、朗塞斯顿）、米佛峡湾、冰川与暗夜保护区，还把歌剧院改成入内讲解、黄金海岸含直升飞机。"),
            ("老人小孩合适吗？",
             "合适，全程巴士直达观景台、不安排长徒步；直升飞机、出海、观星属自费或受天气限制，现场预约，按自身状况选择。")])
+
+line(slug="aus-east-five-cities-12", group="澳新",
+     h1="澳洲东部五城十二日：悉尼歌剧院・绿岛大堡礁・大洋路",
+     seo_title="澳洲东部五城12日游｜悉尼歌剧院入内-绿岛大堡礁-大洋路-大连逗游旅行网",
+     desc="广州起止澳洲东部五城十二日：布里斯班、黄金海岸、凯恩斯、墨尔本、悉尼一线串起，悉尼歌剧院入内中文讲解、绿岛大堡礁出海、大洋路十二门徒、蓝山国家公园、天堂农庄抱考拉，CZ 南航直飞、网评四星、含全餐。电话13841124431。",
+     kw="澳洲东部五城12日,悉尼歌剧院入内,绿岛大堡礁,大洋路十二门徒,蓝山国家公园,黄金海岸,凯恩斯跟团",
+     img="images/australia-apollo.jpg", alt="大洋路阿波罗湾海岸线，澳洲东部五城十二日线路",
+     lead="十二天走东部五城，顺序是布里斯班落地、黄金海岸住两晚、飞凯恩斯看大堡礁、再飞墨尔本走大洋路、最后悉尼收尾。这条线的价值在于把“城市”和“自然”各占一半：歌剧院是入内讲解、不是门口拍照；大堡礁上绿岛、坐玻璃底船看珊瑚；大洋路走完整段十二门徒。南航直飞，不用中途转机折腾。",
+     chips=["悉尼歌剧院入内", "绿岛大堡礁出海", "大洋路十二门徒", "纯玩无购物", "CZ 南航广州起止"],
+     days=MIG["aus-east-five-cities-12"]["days"],
+     notes=["广州起止，CZ 南航直飞；可配联运，联运段以出票为准，需自行预留中转时间。",
+            "悉尼歌剧院为入内参观含中文讲解，入内时段由场馆统一安排，遇演出或维护可能调整。",
+            "绿岛大堡礁出海受风浪影响，船公司有权调整或取消；浮潜、深潜属自费高危项目，不在赠送保险承保范围内。",
+            "大洋路当天往返车程较长（单程约 200 余公里），晕车者请提前备药。",
+            "澳洲 ADS 团体另纸签证，需整团进出；有拒签史须报名时如实告知。",
+            "报价含国际与内陆机票、签证费、行程门票、全程正餐与酒店；不含司导服务费、单房差、自费项目与个人消费。"],
+     faqs=[("十二天走五城会不会太赶？",
+            "不会跑回头路：布里斯班进、悉尼出，中间两段内陆飞行压掉长途，单日最长车程是大洋路单程 200 余公里。"),
+           ("歌剧院是入内还是只看外观？",
+            "入内，含中文讲解，走大厅与音乐厅外围；遇演出封场会改为外观加讲解，差额现退。"),
+           ("大堡礁一定看得到珊瑚吗？",
+            "绿岛是内堡礁岛屿，玻璃底船与栈桥浮潜都能看到珊瑚和鱼群；出海受风浪影响时以船公司安排为准。"),
+           ("签证和机票怎么算？",
+            "报价含 ADS 团体另纸签证与全程机票；自备有效澳签可退签证费，具体金额以出团通知为准。")])
+
+line(slug="aus-cairns-melbourne-sydney-12", group="澳新",
+     h1="澳洲凯恩斯・墨尔本・悉尼十二日：大堡礁与蓝山",
+     seo_title="澳洲凯恩斯墨尔本悉尼12日游｜绿岛大堡礁-大洋路-蓝山-大连逗游旅行网",
+     desc="北京集散、国航直飞澳洲十二日：凯恩斯绿岛大堡礁出海、库兰达热带雨林、墨尔本大洋路十二门徒、悉尼歌剧院与悉尼大学、蓝山国家公园三姊妹峰，网评四至五星酒店、含全餐，可配各地联运。电话13841124431。",
+     kw="澳洲凯恩斯12日,绿岛大堡礁,库兰达雨林,大洋路十二门徒,蓝山国家公园,悉尼大学,澳洲跟团",
+     img="images/aus-nz-reef.jpg", alt="绿岛大堡礁外礁航拍，澳洲凯恩斯墨尔本悉尼十二日线路",
+     lead="这条是三城十二天，节奏偏慢：凯恩斯住三晚把大堡礁和库兰达雨林都做透，墨尔本两晚走大洋路，悉尼四晚含蓝山与市区。国航北京直飞，含各地联运，适合不想频繁换酒店、又想一次看全大堡礁和歌剧院的人。",
+     chips=["绿岛大堡礁", "库兰达雨林", "蓝山三姊妹峰", "国航北京集散", "含各地联运"],
+     days=MIG["aus-cairns-melbourne-sydney-12"]["days"],
+     notes=["北京集散，CA 国航直飞；含各地联运，联运航班与衔接时间以出票为准。",
+            "绿岛大堡礁出海受天气影响，遇风浪取消按船公司政策退费；浮潜等水上项目为自费，需签免责声明。",
+            "库兰达雨林缆车与观光火车按当日班次安排，遇检修改为巴士接驳。",
+            "蓝山国家公园以观景台俯瞰三姊妹峰为主，步道湿滑时请穿防滑鞋。",
+            "澳洲 ADS 团体另纸签证，需整团进出；有拒签史须报名时如实告知。",
+            "报价含国际与内陆机票、签证费、行程门票、全程正餐与酒店；不含司乘服务费、单房差、自费项目与个人消费。"],
+     faqs=[("凯恩斯住三晚是不是多了？",
+            "不多。大堡礁出海一整天、库兰达雨林半天到一天，剩下半天缓冲天气，比住两晚更稳。"),
+           ("这条线含大洋路吗？",
+            "含，墨尔本段安排大洋路十二使徒岩，单程约 200 余公里，当天往返。"),
+           ("蓝山要走路吗？",
+            "以观景台俯瞰为主，不安排长徒步；三姊妹峰观景台步行 5 分钟即到。"),
+           ("联运怎么衔接？",
+            "各地—北京联运由我社统一出票，去程当日转国际段，回程落地北京后转联运；具体航班以出票短信为准。")])
+
+
+for _s, _v in MIG2.items():
+    line(slug=_s, group="澳新",
+         h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
+         img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
+         days=_v["days"], notes=_v["notes"], faqs=_v["faqs"])
 
 for _d in L:
     if _d["slug"] in DAYS:
