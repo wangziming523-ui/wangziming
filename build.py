@@ -177,10 +177,10 @@ OUT_REGIONS = [
 EU_SUB = [
     ("法意瑞", "fir", ["europe", "europe-13", "switzerland", "france-14", "italy-dolomites-13"]),
     ("英国", "uk", ["uk-ireland", "uk-study-13"]),
-    ("西葡", "sp", ["spain-portugal"]),
-    ("荷比德", "nl", ["holland-11"]),
-    ("东欧", "ee", ["europe-east", "serbia", "east-europe-15", "balkan-5-12", "balkan-10-22", "caucasus-3-16"]),
-    ("北欧", "nordic", ["nordic", "nordic-16", "iceland", "nordic-tallinn-15", "faroes-iceland-greenland-23"]),
+    ("西葡", "sp", ["spain-portugal", "sp-port-andorra-13", "spain-canary-13"]),
+    ("荷比德", "nl", ["holland-11", "holland-iceland-10"]),
+    ("东欧", "ee", ["europe-east", "serbia", "east-europe-15", "balkan-5-12", "balkan-10-22", "caucasus-3-16", "poland-14", "croatia-10", "croatia-slovenia-13", "balkan-greece-19", "balkan-ussr-23", "serbia-bosnia-11", "baikal-6"]),
+    ("北欧", "nordic", ["nordic", "nordic-16", "iceland", "nordic-tallinn-15", "faroes-iceland-greenland-23", "iceland-8", "nordic-tallinn-11"]),
     ("南欧·地中海", "south", ["greece", "greece-zakynthos-10"]),
 ]
 SUBGROUPS = {"europe": EU_SUB}
