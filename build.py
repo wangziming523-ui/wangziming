@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """大连逗游旅行网 · 站点生成器（首页 + 线路独立页 + sitemap）"""
-import os, json, html
+import os, json, html, re
 
 from itinerary import DETAIL as ITIN
 try:
@@ -1884,15 +1884,21 @@ def build_index():
         _extra = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_lines.json"), encoding="utf-8"))
     except Exception:
         _extra = []
+    _THD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "th")
+
+    def _all_li(_slug, _title):
+        _img = ('<img src="/images/th/%s.jpg" alt="" width="62" height="42" loading="lazy" decoding="async">' % _slug) \
+            if os.path.exists(os.path.join(_THD, _slug + ".jpg")) else ""
+        return '<li><a href="/lines/%s.html">%s<span>%s</span></a></li>' % (_slug, _img, _title)
+
     _blocks = []
     _total = 0
     for _title, _gs in _grp:
         _items = [d for d in L if d.get("group") in _gs and d["slug"] not in ("visa", "custom")]
-        _links = "".join('<li><a href="/lines/%s.html">%s</a></li>' % (d["slug"], esc(d["h1"].split("：")[0]))
-                         for d in _items)
+        _links = "".join(_all_li(d["slug"], esc(d["h1"].split("：")[0])) for d in _items)
         _n = len(_items)
         if _title == "出境" and _extra:
-            _links += "".join('<li><a href="%s">%s</a></li>' % (e["href"], esc(e["title"])) for e in _extra)
+            _links += "".join(_all_li(re.findall(r"/lines/([^/.]+)", e["href"])[0], esc(e["title"])) for e in _extra)
             _n += len(_extra)
         if not _n:
             continue
