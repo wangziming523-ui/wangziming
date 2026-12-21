@@ -243,24 +243,29 @@ def _more_list(pairs):
                 '<li><a href="/lines/%s.html">%s</a></li>' % (s, esc(_t(t))) for s, t in pairs))
 
 
-def grouped_sections(items, regions, soon, id_prefix, extra=None):
+def grouped_sections(items, regions, soon, id_prefix, extra=None, extra_cards=None):
     """按省份 / 洲分组渲染卡片区，空洲与待开省份单独占位。
 
     extra: {sid: [(slug, title), ...]} 只上过页、不在 L 注册表里的历史线路，
     以紧凑链接追加到对应分区末尾，避免首页截断后这些线路没有入口。
+    extra_cards: {"out-america": [L 中的 dict, ...]} 已注册但没进分区 slug 表的线路，
+    按卡片并入对应分区，保证二级页是全量。
     """
     by_slug = {x["slug"]: x for x in items}
+    _xc = extra_cards or {}
     out = []
     for name, sid, slugs in regions:
-        got = [by_slug[s] for s in slugs if s in by_slug]
+        got = [by_slug[s] for s in slugs if s in by_slug] + list(_xc.get("%s-%s" % (id_prefix, sid), []))
         if not got:
             continue
         if sid in SUBGROUPS:
             sub_html = []
+            _scnt = 0
             for sname, ssid, sslugs in SUBGROUPS[sid]:
-                sgot = [by_slug[x] for x in sslugs if x in by_slug]
+                sgot = [by_slug[x] for x in sslugs if x in by_slug] + list(_xc.get("eu-%s" % ssid, []))
                 if not sgot:
                     continue
+                _scnt += len(sgot)
                 scards = "\n".join(card_html(d) for d in sgot)
                 sub_html.append("""        <div class="sub-region" id="eu-%s">
           <h3>%s<span>%d 条</span></h3>
@@ -273,7 +278,7 @@ def grouped_sections(items, regions, soon, id_prefix, extra=None):
           <h2>%s</h2><span class="region-count">%d 条线路</span>
         </div>
 %s
-      </section>""" % (id_prefix, sid, esc(name), len(got), "\n".join(sub_html)))
+      </section>""" % (id_prefix, sid, esc(name), max(len(got), _scnt), "\n".join(sub_html)))
             continue
         cards = "\n".join(card_html(d) for d in got)
         _x = len((extra or {}).get(sid) or [])
@@ -1937,7 +1942,10 @@ def build_index():
 
     _blocks = []
     _total = 0
-    _CAP = {"澳新": ("out-oceania", 10), "非洲": ("out-africa", 10), "中东非": ("out-middleeast", 10)}
+    _CAP = {"大连周边": ("/dalian.html", 10), "国内长线": ("/domestic.html", 10),
+            "亚洲近程": ("/outbound.html#out-asia", 10), "欧美远途": ("/outbound.html#out-europe", 10),
+            "澳新": ("/outbound.html#out-oceania", 10), "非洲": ("/outbound.html#out-africa", 10),
+            "中东非": ("/outbound.html#out-middleeast", 10)}
     for _title, _gs in _grp:
         _items = [d for d in L if d.get("group") in _gs and d["slug"] not in ("visa", "custom")]
         _links = [_all_li(d["slug"], esc(d["h1"].split("：")[0])) for d in _items]
@@ -1949,9 +1957,9 @@ def build_index():
             continue
         _total += _n
         if _title in _CAP and _n > _CAP[_title][1]:
-            _sid, _cap = _CAP[_title]
-            _links = _links[:_cap] + ['<li class="all-more"><a href="/outbound.html#%s">'
-                                      '更多 %d 条 %s线路 →</a></li>' % (_sid, _n - _cap, _title)]
+            _href, _cap = _CAP[_title]
+            _links = _links[:_cap] + ['<li class="all-more"><a href="%s">'
+                                      '更多 %d 条 %s线路 →</a></li>' % (_href, _n - _cap, _title)]
         _blocks.append('<div class="all-col"><h3>%s<span>%d</span></h3><ul>%s</ul></div>'
                        % (_title, _n, "".join(_links)))
     alllinks = '<div class="all-grid">%s</div>' % "".join(_blocks)
@@ -2531,7 +2539,20 @@ def build_cat(key):
         jump = ('      <div class="region-jump">%s</div>\n' % jchips)
         sections = jump + grouped_sections(items, DOM_REGIONS, DOM_SOON, "dom")
     elif key == "outbound":
-        secs = grouped_sections(items, OUT_REGIONS, [], "out", extra={"middleeast": _extras()})
+        _cov = set()
+        for _n, _s, _sl in OUT_REGIONS:
+            _cov |= set(_sl)
+        for _n, _ss, _ssl in SUBGROUPS.get("europe", []):
+            _cov |= set(_ssl)
+        _cards = {}
+        for _d in items:
+            if _d["slug"] in _cov or _d["slug"] in ("visa", "custom"):
+                continue
+            _s = _d["slug"]
+            _k = "out-america" if _s.startswith("canada") else ("eu-ee" if _s.startswith("russia") else "eu-uk")
+            _cards.setdefault(_k, []).append(_d)
+        secs = grouped_sections(items, OUT_REGIONS, [], "out",
+                                extra={"middleeast": _extras()}, extra_cards=_cards)
         soon = "".join('<span class="soon-pill">%s</span>' % esc(x) for x in OUT_SOON)
         jchips = "".join('<a href="#out-%s">%s</a>' % (sid, gname) for gname, sid, slugs in OUT_REGIONS)
         jchips += '<a href="#out-soon">筹备中</a>'
