@@ -165,12 +165,12 @@ OUT_REGIONS = [
                      "thailand", "thailand-chiangmai", "vietnam", "vietnam-nhatrang",
                      "singapore"]),
     ("欧洲", "europe", ["europe", "europe-13", "spain-portugal", "uk-ireland", "uk-study-13",
-                     "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + list(MIG8.keys())),
+                     "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + ["faroes-iceland-greenland-23", "caucasus-3-16"]),
     ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska"]),
     ("签证服务", "visa", list(MIG4.keys())),
     ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12"] + list(MIG2.keys()) + list(MIG3.keys()) + list(MIG5.keys())),
     ("非洲", "africa", ["south-africa-10", "morocco-tunisia-15", "south-africa-kruger-12",
-                     "kenya-10", "southern-africa-4-12", "kenya-tanzania-12"]),
+                     "kenya-10", "southern-africa-4-12", "kenya-tanzania-12", "south-africa-namibia-12"]),
     ("中东", "middleeast", ["turkey-egypt-15"]),
 ]
 # 欧洲二级分区（按产品线分：法意瑞 / 英国 / 西葡 / 东欧 / 北欧 / 南欧）

@@ -12,10 +12,12 @@ BAN = ['辽宁中青旅', '优享德', '优享', '国企', '大连长龙', '中�
 MAP = {
     '528': ('faroes-iceland-greenland-23', 'images/nordic-16.jpg', '欧美远途'),
     '540': ('caucasus-3-16', 'images/europe-east.jpg', '欧美远途'),
+    '619': ('south-africa-namibia-12', 'images/south-africa-cape.jpg', '非洲'),
 }
 VISA = {
     '528': '丹麦申根签（含法罗 · 格陵兰），随团一签通行，由我社统一送签。',
     '540': '格鲁吉亚、亚美尼亚免签，阿塞拜疆电子签，由我社代办。',
+    '619': '南非团队签 + 纳米比亚免签，由我社统一办理。',
 }
 
 
@@ -62,29 +64,48 @@ def parse(h):
     k = h.find('在售团期与报价')
     seg = h[k:k + 40000] if k > 0 else h
     rows = []
+    hdr = re.findall(r'<tr>(.*?)</tr>', seg, re.S)
+    names = None
+    for tr in hdr[:3]:
+        cs = [clean(txt(c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)]
+        if cs and any('出发日期' in c for c in cs):
+            names = cs
+            break
+    def idx(*keys, default=None):
+        if not names:
+            return default
+        for i, n in enumerate(names):
+            if any(k in n for k in keys):
+                return i
+        return default
+    i_price = idx('直客价', '价格', default=1)
+    i_seat = idx('余位', default=3)
+    i_visa = idx('送签', default=None)
+    i_fl = idx('航班', '报价口径', default=2)
     for tr in re.findall(r'<tr>(.*?)</tr>', seg, re.S):
         cells = [clean(txt(c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)]
         if not cells or not re.match(r'\d{4}-\d{2}-\d{2}', cells[0]):
             continue
         date = cells[0][:10]
-        price = re.sub(r'[^\d]', '', cells[1]) if len(cells) > 1 else ''
-        seat = cells[3] if len(cells) > 3 else ''
-        left = re.search(r'余位\s*(\d+)', seat)
+        price = re.sub(r'[^\d]', '', cells[i_price]) if i_price < len(cells) else ''
+        seat = cells[i_seat] if i_seat < len(cells) else ''
+        visa_txt = cells[i_visa] if (i_visa is not None and i_visa < len(cells)) else ''
+        left = re.search(r'余位?\s*(\d+)', seat) or re.search(r'^\s*(\d+)\s*$', seat)
         if left and int(left.group(1)) <= 0:
             continue
-        visa_d = re.search(r'送签\s*(\d{4}-\d{2}-\d{2})', seat)
+        if re.search(r'满|售罄|已满', seat):
+            continue
+        visa_d = re.search(r'\d{4}-\d{2}-\d{2}', visa_txt)
         if visa_d:
             try:
-                if (datetime.date(*map(int, visa_d.group(1).split('-'))) - TODAY).days < 20:
+                if (datetime.date(*map(int, visa_d.group(0).split('-'))) - TODAY).days < 20:
                     continue
             except Exception:
                 pass
-        if re.search(r'满|售罄|已满', seat):
-            continue
         rows.append([date[:10], '{:,}'.format(int(price)) if price else '见线路页',
                      ('余 ' + left.group(1)) if left else (seat or '以出团通知为准'),
-                     ('送签 ' + visa_d.group(1)) if visa_d else '随团送签',
-                     cells[2] if len(cells) > 2 else ''])
+                     ('送签 ' + visa_d.group(0)) if visa_d else '随团送签',
+                     cells[i_fl] if i_fl < len(cells) else ''])
     pricenote = ''
     k2 = h.find('价格按双人入住')
     if k2 > 0:
