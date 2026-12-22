@@ -3138,10 +3138,15 @@ def build_sitemap():
     urls = [(BASE + "/", "1.0")]
     for key, name, path, _ in CATS:
         urls.append((BASE + path, "0.9"))
+    l_slugs = set()
     for d in L:
         if d["slug"] in ("visa", "custom"):
             continue
+        l_slugs.add(d["slug"])
         urls.append((BASE + "/lines/%s.html" % d["slug"], "0.8"))
+    for _slug, _title in _extras():
+        if _slug not in l_slugs and _slug not in ("visa", "custom"):
+            urls.append((BASE + "/lines/%s.html" % _slug, "0.8"))
     urls.append((BASE + "/custom.html", "0.8"))
     urls.append((BASE + "/visa.html", "0.9"))
     urls.append((BASE + "/about.html", "0.6"))
