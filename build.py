@@ -36,6 +36,12 @@ try:
 except Exception:
     MIG23, MIGDEP23 = {}, {}
 try:
+    from au_mig24 import MIG24, MIGDEP24
+    for _k, _v in MIGDEP24.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIG24, MIGDEP24 = {}, {}
+try:
     from au_mig22 import MIG22, MIGDEP22
     for _k, _v in MIGDEP22.items():
         DEPART.setdefault(_k, _v)
@@ -267,7 +273,7 @@ OUT_REGIONS = [
                      "thailand", "thailand-chiangmai", "vietnam", "vietnam-nhatrang",
                      "singapore", "hokkaido-panorama-7", "japan-disney-family-7", "japan-onsen-8", "japan-shirakawago-7", "japan-izu-onsen-7", "japan-kamakura-nara-7", "japan-three-parks-7", "japan-tokyo-osaka-free-7"]),
     ("欧洲", "europe", ["europe", "europe-13", "spain-portugal", "uk-ireland", "uk-study-13",
-                     "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + ["faroes-iceland-greenland-23", "caucasus-3-16"] + list(MIG10.keys()) + list(MIG11.keys()) + list(MIG12.keys()) + list(MIG13.keys()) + list(MIG14.keys()) + list(MIG15.keys()) + list(MIG16.keys()) + list(MIG17.keys()) + list(MIG18.keys()) + list(MIG19.keys()) + list(MIG20.keys()) + list(MIG22.keys()) + list(MIG23.keys())),
+                     "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + ["faroes-iceland-greenland-23", "caucasus-3-16"] + list(MIG10.keys()) + list(MIG11.keys()) + list(MIG12.keys()) + list(MIG13.keys()) + list(MIG14.keys()) + list(MIG15.keys()) + list(MIG16.keys()) + list(MIG17.keys()) + list(MIG18.keys()) + list(MIG19.keys()) + list(MIG20.keys()) + list(MIG22.keys()) + list(MIG23.keys()) + list(MIG24.keys())),
     ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska", "usa-hawaii-mexico-19", "southamerica-22"]),
     ("签证服务", "visa", list(MIG4.keys()) + list(VISAV2.keys()) + list(VISAV3.keys())),
     ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12", "nz-south-north-10-whale"] + list(MIG2.keys()) + list(MIG3.keys()) + list(MIG5.keys())),
@@ -277,7 +283,7 @@ OUT_REGIONS = [
 ]
 # 欧洲二级分区（按产品线分：法意瑞 / 英国 / 西葡 / 东欧 / 北欧 / 南欧）
 EU_SUB = [
-    ("法意瑞", "fir", ["europe", "europe-13", "switzerland", "france-14", "italy-dolomites-13"]),
+    ("法意瑞", "fir", ["europe", "europe-13", "switzerland", "france-14", "italy-dolomites-13", "de-fr-ch-it-13-chengdu"]),
     ("英国", "uk", ["uk-ireland", "uk-study-13", "uk-ireland-13", "uk-ireland-scotland-16", "msc-preciosa-19"]),
     ("西葡", "sp", ["spain-portugal", "sp-port-andorra-13", "spain-canary-13", "spain-portugal-14"]),
     ("荷比德", "nl", ["holland-11", "holland-iceland-10", "benelux-germany-12", "germany-15"]),
@@ -3489,6 +3495,12 @@ for _s, _v in MIG3.items():
          days=[], rhythm=_v["rhythm"], notes=_v["notes"], faqs=_v["faqs"])
 
 for _s, _v in MIG23.items():
+    line(slug=_s, group=_v["grp"], kind=_v.get("kind", "europe"),
+         h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
+         img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
+         days=_v["days"], notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in MIG24.items():
     line(slug=_s, group=_v["grp"], kind=_v.get("kind", "europe"),
          h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
          img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
