@@ -212,6 +212,16 @@ CATS = [
     ("outbound", "出境", "/outbound.html", "出境按洲：亚洲、欧洲、美洲、大洋洲、非洲与中东"),
     ("dalian", "大连旅游", "/dalian.html", "辽宁本地：旅顺口、长海县海岛、丹东、盘锦、千山本溪"),
 ]
+def _write_channel(path, content):
+    """频道页/首页一旦存在就默认不覆盖：这类页面在线上是按真实卡片逐条补出来的，
+    重跑 build 会退回到 L 里能装出来的少卡片版本。确需整页重排时设 REBUILD_CHANNELS=1。"""
+    import os as _os
+    if _os.environ.get("REBUILD_CHANNELS") == "1" or not _os.path.exists(path):
+        open(path, "w", encoding="utf-8").write(content)
+        return True
+    print("skip channel rewrite:", _os.path.basename(path))
+    return False
+
 CAT_OF_GROUP = {
     "国内长线": "domestic",
     "亚洲近程": "outbound",
@@ -2375,7 +2385,7 @@ def build_index():
 </html>
 """.format(ld=json.dumps(ld, ensure_ascii=False, indent=1), nav=nav_html("home"),
            tiles=tiles, picks=picks, guides=guides, alllinks=alllinks, count=ALL_COUNT)
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page)
+    _write_channel(os.path.join(ROOT, "index.html"), page)
 
 
 line(slug="yunnan-xishuangbanna", group="国内长线",
@@ -2768,7 +2778,7 @@ def build_cat(key):
     page = head + nav_html(key) + body + FOOT.format(addr=ADDR, tel1=TEL1, tel2=TEL2,
                                                      site=SITE_NAME, catlinks=catlinks_html())
     os.makedirs(os.path.join(ROOT, key), exist_ok=True)
-    open(os.path.join(ROOT, key + ".html"), "w", encoding="utf-8").write(page)
+    _write_channel(os.path.join(ROOT, key + ".html"), page)
     # 旧子目录地址（/dalian/ 会落到 OSS 404 首页）改写成跳转页
     open(os.path.join(ROOT, key, "index.html"), "w", encoding="utf-8").write(redirect_page(path, name))
     return len(items)
