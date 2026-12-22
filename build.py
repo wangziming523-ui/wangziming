@@ -14,6 +14,10 @@ try:
 except Exception:
     MIG, MIGDEP = {}, {}
 try:
+    from au_visa3 import VISAV3
+except Exception:
+    VISAV3 = {}
+try:
     from au_visa2 import VISAV2
 except Exception:
     VISAV2 = {}
@@ -265,7 +269,7 @@ OUT_REGIONS = [
     ("欧洲", "europe", ["europe", "europe-13", "spain-portugal", "uk-ireland", "uk-study-13",
                      "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + ["faroes-iceland-greenland-23", "caucasus-3-16"] + list(MIG10.keys()) + list(MIG11.keys()) + list(MIG12.keys()) + list(MIG13.keys()) + list(MIG14.keys()) + list(MIG15.keys()) + list(MIG16.keys()) + list(MIG17.keys()) + list(MIG18.keys()) + list(MIG19.keys()) + list(MIG20.keys()) + list(MIG22.keys()) + list(MIG23.keys())),
     ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska", "usa-hawaii-mexico-19", "southamerica-22"]),
-    ("签证服务", "visa", list(MIG4.keys()) + list(VISAV2.keys())),
+    ("签证服务", "visa", list(MIG4.keys()) + list(VISAV2.keys()) + list(VISAV3.keys())),
     ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12", "nz-south-north-10-whale"] + list(MIG2.keys()) + list(MIG3.keys()) + list(MIG5.keys())),
     ("非洲", "africa", ["south-africa-10", "morocco-tunisia-15", "south-africa-kruger-12",
                      "kenya-10", "southern-africa-4-12", "kenya-tanzania-12", "south-africa-namibia-12", "egypt-15"]),
@@ -287,28 +291,38 @@ OUT_SOON = ["中亚·高加索（哈萨克斯坦·乌兹别克斯坦）", "南�
 
 # 签证按洲
 VISA_REGIONS = [
-    ("亚洲", "visa-asia", [("日本单次旅游签", "1299 起", "大连领区送签，停留 15 天、有效期 3 个月"),
-                          ("日本单次（沈阳领区）", "600 起", "东三省户籍或居住证明，沈阳领区通道"),
-                          ("日本三年多次", "2499 起", "年薪 20 万可简化材料"),
-                          ("日本三年多次（沈阳领区）", "1000 起", "东三省专享，年薪 20 万简化"),
-                          ("日本五年多次", "2999 起", "年薪 50 万简化材料"),
-                          ("韩国（单次 / 五年多次）", "询价", "按领区与户籍核价，可代办加急"),
-                          ("东南亚（新马泰越）", "询价", "多数免签或电子签，代做行程与酒店单")],
+    ("亚洲", "visa-asia", [("日本单次旅游签（大连领区）", "1299 起", "停留 15 天、3 个月有效，大连户籍或居住证", "japan-visa-single"),
+                          ("日本单次（沈阳领区）", "600 起", "东三省户籍或居住证明，沈阳领区通道", "japan-visa-single-sy"),
+                          ("日本三年多次", "2499 起 / 沈阳 1000 起", "停留 30 天，年薪 20 万或两次访日记录", "japan-visa-3y"),
+                          ("日本五年多次", "2999 起 / 沈阳 1200 起", "停留 30-90 天，年薪 50 万或完税证明", "japan-visa-5y"),
+                          ("韩国单次（沈阳领区）", "700 起，加急 1000 起", "停留 30 天、3 个月有效，东三省户籍", "korea-visa-single"),
+                          ("韩国五年多次（沈阳领区）", "1100 起", "停留 90 天、5 年有效、多次，东三省户籍", "korea-visa-5y"),
+                          ("韩国同胞 C-3-8（朝鲜族）", "800 起", "5 年有效、多次，每次停留 90 天以下", "korea-visa-c38"),
+                          ("柬埔寨电子签", "799 起", "停留 30 天、3 个月有效，免寄护照，3-4 工出", "cambodia-evisa"),
+                          ("柬埔寨两年多次（贴纸）", "850 起", "两年内不限次数，每次停留 30 天，需寄护照", "cambodia-visa-2y"),
+                          ("泰国养老签（O-A）", "42000 起", "多次入境，需存款、无犯罪公证与体检", "thailand-retire-visa"),
+                          ("泰国留学陪读签", "1500 起", "停留 90 天，需 5 万存款与关系证明", "thailand-guardian-visa")],
      ),
-    ("欧洲", "visa-europe", [("申根（意大利等）", "1800 起", "含资料预审、预约与代送，行程单可代做"),
-                            ("英国", "2000 起", "二年 / 五年多次另核，需录指纹"),
-                            ("爱尔兰 / 北欧申根", "询价", "与申根同期预约，材料叠用")],
+    ("欧洲", "visa-europe", [("英国两年多次", "2200 起", "停留 180 天，含 15 天行程险与拒签赔付", "uk-visa-2y"),
+                            ("英国五年多次", "9500 起", "停留 180 天，需多次出境记录更稳", "uk-visa-5y"),
+                            ("英国十年多次", "11800 起", "停留 180 天，全国受理，沈阳/大连通道", "uk-visa-10y"),
+                            ("法国申根", "1800 起", "材料代审+行程机酒，按主要停留国送签", "france-visa"),
+                            ("德国申根", "1800 起", "含 30 天机酒保障与拒签退款，按居住地划领区", "germany-visa"),
+                            ("意大利申根", "1800 起", "旅游商务探亲均可，商务需邀请函", "italy-visa"),
+                            ("西班牙申根", "1800 起", "全类型受理，探亲需邀请函与居留证明", "spain-visa"),
+                            ("瑞士申根", "1800 起", "专家 1 对 1 审核+加急预约", "switzerland-visa"),
+                            ("荷兰申根", "1880 起", "含 30 天机酒行程保障+拒签退款", "netherlands-visa"),
+                            ("挪威申根", "1800 起", "签证费 90 欧+中心费 50 元全含", "norway-visa"),
+                            ("俄罗斯电子签", "1200 起", "约 5-12 工，加急最快 4 工，优质档拒签全退", "russia-evisa")],
      ),
-    ("美洲", "visa-america", [("美国 B1/B2 多次", "2000 起", "需面签，沈阳 / 北京领区；EVUS 登记 200 元"),
-                             ("加拿大多次", "2000 起", "北京 / 沈阳 / 大连录指纹"),
-                             ("巴西 / 阿根廷", "询价", "南美连线常用，按行程核价")],
+    ("美洲", "visa-america", [("美国 B1/B2 十年多次", "1999 起", "需面签，含 DS160、约号与面签培训", "usa-visa-b1b2"),
+                             ("加拿大多次", "2000 起", "通常批十年，需本人录指纹", "canada-visa"),
+                             ("加拿大超级简化", "2200 起", "持美签/加国记录，免部分资产证明", "canada-visa-simplified")],
      ),
-    ("大洋洲", "visa-oceania", [("澳大利亚一年多次", "1800 起", "电子签，无需面试"),
-                               ("新西兰", "询价", "电子签，可与澳签同期办")],
+    ("大洋洲", "visa-oceania", [("澳大利亚一年多次", "1800 起", "全国受理、免面试，加急最快 48 小时出", "au-visa-multi-year")],
      ),
-    ("非洲 / 中东", "visa-africa", [("埃及 / 南非 / 肯尼亚", "询价", "按行程出签，部分可落地签"),
-                                   ("迪拜（阿联酋）", "询价", "电子签，通常 3—5 个工作日出签"),
-                                   ("土耳其", "询价", "电子签，材料简单")],
+    ("非洲 / 中东", "visa-africa", [("土耳其电子签", "1380 起", "加急最快 1 工出，含拒签预警", "turkey-evisa"),
+                                   ("阿曼电子签", "850 起", "停留 30 天，1-2 工出签，全国受理", "oman-evisa")],
      ),
 ]
 
@@ -1697,8 +1711,9 @@ def build_line(d):
 
     chips = "".join('<span class="chip">%s</span>' % esc(c) for c in d["chips"])
     rhythm = ""
-    dep = depart_html(d["slug"])
-    if not dep and d["slug"] not in ("visa", "custom"):
+    is_visa = d.get("group") == "签证服务"
+    dep = "" if is_visa else depart_html(d["slug"])
+    if not dep and not is_visa and d["slug"] not in ("visa", "custom"):
         dep = depart_fallback(d)
     if d["slug"] in ITIN:
         itin = itin_detail(ITIN[d["slug"]])
@@ -1791,6 +1806,8 @@ def build_line(d):
                   '<b>%s</b></a>' % (x["slug"], x["img"], esc(x["alt"]), esc(x["h1"].split("：")[0]))
                   for x in _rel)
 
+    itin_title = "签证信息与材料" if is_visa else "每日行程"
+    kicker_tail = "全国受理" if is_visa else "大连出发"
     body = """<main class="prose-page">
   <div class="wrap">
     <nav class="crumb" aria-label="面包屑">
@@ -1798,7 +1815,7 @@ def build_line(d):
     </nav>
 
     <article class="prose">
-      <span class="kicker">{group} · 大连出发</span>
+      <span class="kicker">{group} · {kicker_tail}</span>
       <h1>{h1}</h1>
       <p class="lead">{lead}</p>
       <div class="chips">{chips}</div>
@@ -1807,7 +1824,7 @@ def build_line(d):
         <img src="/{img}" alt="{alt}" width="1200" height="800" loading="eager">
       </figure>
 
-      <h2>每日行程</h2>
+      <h2>{itin_title}</h2>
       {itin}
 
       {dep}
@@ -1842,6 +1859,7 @@ def build_line(d):
     </article>
   </div>
 </main>""".format(crumb=crumb, group=esc(region_name(d) if d["slug"] in REGION_OF else d["group"]),
+                    itin_title=itin_title, kicker_tail=kicker_tail,
                     h1=esc(d["h1"]), lead=esc(d["lead"]), itin=itin,
                     chips=chips, img=d["img"], alt=esc(d["alt"]), rhythm=rhythm, notes=notes,
                     dep=dep, extra_secs=extra_secs, faqs=faqs, tel1=TEL1, asktxt=asktxt, rel=rel,
@@ -3014,8 +3032,12 @@ def build_visa():
 
     region_blocks = []
     for name, sid, rows in VISA_REGIONS:
-        tr = "".join('<tr><td>%s</td><td class="n">%s</td><td>%s</td></tr>'
-                     % (esc(a), esc(b), esc(c)) for a, b, c in rows)
+        def _row(r):
+            a, bb, cc = r[0], r[1], r[2]
+            s = r[3] if len(r) > 3 else ""
+            nm = '<a href="/lines/%s.html">%s</a>' % (s, esc(a)) if s else esc(a)
+            return '<tr><td>%s</td><td class="n">%s</td><td>%s</td></tr>' % (nm, esc(bb), esc(cc))
+        tr = "".join(_row(r) for r in rows)
         region_blocks.append("""      <section class="region-block" id="%s">
         <div class="region-head"><h2>%s签证</h2><span class="region-count">%d 项</span></div>
         <div class="table-wrap"><table class="ptable">
@@ -3440,6 +3462,13 @@ line(slug="aus-cairns-melbourne-sydney-12", group="澳新",
            ("联运怎么衔接？",
             "各地—北京联运由我社统一出票，去程当日转国际段，回程落地北京后转联运；具体航班以出票短信为准。")])
 
+
+for _s, _v in VISAV3.items():
+    line(slug=_s, group="签证服务",
+         h1=_v["h1"], seo_title=_v["seo"], desc=_v["desc"], kw=_v["kw"],
+         img="images/visa.jpg", alt=_v["h1"] + "办理说明",
+         lead=_v["lead"], chips=_v["chips"], days=[], rhythm=_v["rows"],
+         notes=_v["notes"], faqs=_v["faqs"])
 
 for _s, _v in VISAV2.items():
     line(slug=_s, group="签证服务",
