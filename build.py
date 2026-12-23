@@ -1514,15 +1514,33 @@ def _theme_links():
     return "".join('<a href="/guides/%s.html">%s</a>' % (s, n) for n, s in THEME_LINKS)
 
 
-def nav_html(active=""):
+def nav_html(active="", lang="zh"):
     dom = _dom_links()
     out = _out_links()
     dal = _line_links("dalian")
     theme = _theme_links()
     cls = lambda k: ' class="on"' if active == k else ""
+    if lang == "en":
+        nav_items = """        <li><a href="/en/inbound.html"%s>China Tours</a></li>
+        <li><a href="/en/inbound.html#inb-local">City Tours</a></li>
+        <li><a href="/custom.html">Tailor-Made</a></li>
+        <li><a href="/visa.html">Visa</a></li>
+        <li><a href="/inbound.html">中文</a></li>""" % cls("inbound")
+        brand_href = "/"
+    else:
+        nav_items = """        <li class="has-sub"><a href="/domestic.html"%s>国内</a><div class="sub">%s</div></li>
+        <li class="has-sub"><a href="/outbound.html"%s>出境</a><div class="sub wide">%s</div></li>
+        <li><a href="/inbound.html"%s>入境游</a></li>
+        <li class="has-sub"><a href="/dalian.html"%s>大连旅游</a><div class="sub">%s</div></li>
+        <li class="has-sub"><a href="/guides.html"%s>主题游</a><div class="sub">%s</div></li>
+        <li><a href="/custom.html"%s>定制旅行</a></li>
+        <li><a href="/visa.html"%s>签证服务</a></li>""" % (
+            cls("domestic"), dom, cls("outbound"), out, cls("inbound"),
+            cls("dalian"), dal, cls("guides"), theme, cls("custom"), cls("visa"))
+        brand_href = "/"
     return """<header>
   <div class="wrap nav">
-    <a class="brand" href="/">
+    <a class="brand" href="%s">
       <div class="seal">逗<br>游</div>
       <div>
         <div class="brand-name">大连逗游旅行网</div>
@@ -1531,19 +1549,13 @@ def nav_html(active=""):
     </a>
     <nav class="mainnav">
       <ul>
-        <li class="has-sub"><a href="/domestic.html"%s>国内</a><div class="sub">%s</div></li>
-        <li class="has-sub"><a href="/outbound.html"%s>出境</a><div class="sub wide">%s</div></li>
-        <li class="has-sub"><a href="/dalian.html"%s>大连旅游</a><div class="sub">%s</div></li>
-        <li class="has-sub"><a href="/guides.html"%s>主题游</a><div class="sub">%s</div></li>
-        <li><a href="/custom.html"%s>定制旅行</a></li>
-        <li><a href="/visa.html"%s>签证服务</a></li>
+%s
       </ul>
     </nav>
-    <a class="btn" href="tel:%s">打电话咨询</a>
+    <a class="btn" href="tel:%s">%s</a>
   </div>
 </header>
-""" % (cls("domestic"), dom, cls("outbound"), out, cls("dalian"), dal,
-       cls("guides"), theme, cls("custom"), cls("visa"), TEL1)
+""" % (brand_href, nav_items, TEL1, ("Call Us" if lang == "en" else "打电话咨询"))
 
 FOOT = """<footer>
   <div class="wrap">
@@ -1583,11 +1595,18 @@ document.addEventListener("click",function(e){{
 """
 
 
-def catlinks_html():
-    parts = ['<a href="%s">%s</a>' % (p, n) for _, n, p, _ in CATS]
-    parts += ['<a href="/custom.html">定制旅行</a>',
-              '<a href="/visa.html">签证服务</a>',
-              '<a href="/guides.html">旅游攻略</a>']
+def catlinks_html(lang="zh"):
+    if lang == "en":
+        parts = ['<a href="/en/inbound.html">China Tours</a>',
+                 '<a href="/custom.html">Tailor-Made</a>',
+                 '<a href="/visa.html">Visa</a>',
+                 '<a href="/guides.html">Guides</a>']
+    else:
+        parts = ['<a href="%s">%s</a>' % (p, n) for _, n, p, _ in CATS]
+        parts += ['<a href="/inbound.html">入境游</a>',
+                  '<a href="/custom.html">定制旅行</a>',
+                  '<a href="/visa.html">签证服务</a>',
+                  '<a href="/guides.html">旅游攻略</a>']
     return " · ".join(parts)
 
 
@@ -2092,6 +2111,8 @@ def build_index():
         n = len([d for d in L if cat_of(d) == key])
         tiles.append('<a class="tile" href="%s"><b>%s</b><span>%s</span><em>%d 条线路 →</em></a>'
                      % (path, esc(name), esc(intro), n))
+    tiles.append('<a class="tile" href="/inbound.html"><b>入境游</b>'
+                 '<span>接待外宾来华：长线、私家小团与本地短行程，英文导游、全程专车、可定制。</span><em>看接待方向 →</em></a>')
     tiles.append('<a class="tile svc" href="/custom.html"><b>定制旅行</b>'
                  '<span>一对一排行程：先说人数、日期、预算与体力，再出两版方案。</span><em>看定制流程 →</em></a>')
     tiles.append('<a class="tile svc" href="/visa.html"><b>签证服务</b>'
@@ -2399,7 +2420,7 @@ def build_index():
       </div>
       <div>
         <b>栏目导航</b>
-        <p><a href="/dalian.html">大连旅游</a> · <a href="/domestic.html">国内</a> · <a href="/outbound.html">出境</a><br><a href="/custom.html">定制旅行</a> · <a href="/visa.html">签证服务</a> · <a href="/guides.html">旅游攻略</a> · <a href="/about.html">关于我们</a></p>
+        <p><a href="/dalian.html">大连旅游</a> · <a href="/domestic.html">国内</a> · <a href="/outbound.html">出境</a> · <a href="/inbound.html">入境游</a><br><a href="/custom.html">定制旅行</a> · <a href="/visa.html">签证服务</a> · <a href="/guides.html">旅游攻略</a> · <a href="/about.html">关于我们</a></p>
       </div>
     </div>
     <div class="copy">
@@ -3034,6 +3055,248 @@ def svc_page(path, title, desc, kw, kicker, h1, lead, body, faqs):
     open(os.path.join(ROOT, path.lstrip("/")), "w", encoding="utf-8").write(page)
 
 
+def _inbound_head(lang, title, desc, kw, path, ld):
+    hlang = "en" if lang == "en" else "zh-CN"
+    locale = "en_US" if lang == "en" else "zh_CN"
+    return """<!DOCTYPE html>
+<html lang="%s">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>%s</title>
+<meta name="description" content="%s">
+<meta name="keywords" content="%s">
+<meta name="author" content="%s">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="%s%s">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<meta name="theme-color" content="#0F4C5C">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="%s">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:url" content="%s%s">
+<meta property="og:image" content="%s/images/mountain.jpg">
+<meta property="og:locale" content="%s">
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+%s
+</script>
+</head>
+<body>
+""" % (hlang, esc(title), esc(desc), esc(kw), SITE_NAME, BASE, path, SITE_NAME,
+       esc(title), esc(desc), BASE, path, BASE, locale,
+       json.dumps(ld, ensure_ascii=False, indent=1))
+
+
+INBOUND_DATA = {
+    "zh": dict(
+        path="/inbound.html",
+        kicker="INBOUND TO CHINA",
+        h1="入境游：接待外宾来中国的长线、私家团与本地短行程",
+        lead="面向外国访客与在华外籍人士，提供北京、西安、上海、桂林、云南、丝路等方向的接待行程；按私家小团与定制安排，团期与报价单独核算。电话 13841124431。",
+        title="入境游｜外宾来华长线·私家团·本地短线路接待-大连逗游旅行网",
+        desc="接待外国访客来华：北京长城故宫、西安兵马俑、桂林山水、云南、丝路等长线与私家小团，英文导游、全程专车、行程可定制。电话13841124431。",
+        kw="入境游,外宾来华旅游,中国旅游接待,英文导游,私家团,北京长城,西安兵马俑,桂林,云南,丝路旅游",
+        jump=[("inb-long", "长线全景"), ("inb-lux", "轻奢秘境"), ("inb-private", "私家小团"), ("inb-local", "本地短线")],
+        groups=[
+            ("inb-long", "长线全景", [
+                ("华北西北全景 9 日", "北京 · 大同 · 呼和浩特，长城与草原一线串起", "west.jpg"),
+                ("丝路深度 13 日", "兰州 · 张掖 · 敦煌 · 乌鲁木齐，河西走廊全程", "qinghai.jpg"),
+                ("西南环线 10 日", "成都 · 重庆 · 贵阳 · 昆明，喀斯特与山城", "zhangjiajie.jpg"),
+                ("世界遗产巡礼 12 日", "故宫、兵马俑、桂林、苏州等世遗点串联", "mountain.jpg"),
+            ]),
+            ("inb-lux", "轻奢秘境", [
+                ("川滇藏秘境 11 日", "川西、滇西北与藏东南，雪山与寺院", "yunnan.jpg"),
+                ("多彩云南 9 日", "昆明 · 大理 · 丽江 · 腾冲，洱海与古镇", "tengchong.jpg"),
+                ("闽粤文化 8 日", "土楼、客家与滨海城市", "hainan.jpg"),
+                ("桂黔喀斯特 8 日", "桂林阳朔、黔东南山水与村寨", "guilin.jpg"),
+            ]),
+            ("inb-private", "私家小团", [
+                ("世遗尊享私家团 12 日", "全程私家用车，节奏按客人调整", "kashgar.jpg"),
+                ("山水中国全景 10 日", "江河、山水与古城连线", "xishuangbanna.jpg"),
+                ("海南海岸 8 日", "三亚海湾与雨林，适合外宾休闲", "hainan.jpg"),
+            ]),
+            ("inb-local", "本地短线", [
+                ("北京故宫 · 长城 · 水镇", "一日或两日，含讲解与专车", "mountain.jpg"),
+                ("城市美食与非遗体验", "茶艺、书法、武术、地方菜按需安排", "lvshunkou.jpg"),
+                ("主题定制短行程", "按外宾兴趣组合博物馆、古迹与市井", "island.jpg"),
+            ]),
+        ],
+        tag="筹备中 · 可定制",
+        meta_tags=["私家小团", "英文接待"],
+        adv_head="接待优势",
+        adv=[
+            ("英文导游", "按客人语言安排导游与讲解。"),
+            ("全程专车", "独立用车，不拼外团，行李与行程可控。"),
+            ("私家小团", "人数、节奏、住宿标准按需求调整。"),
+            ("接待适配", "餐食禁忌、无障碍与老人儿童需求提前沟通。"),
+        ],
+        faqs=[
+            ("可以接待外国访客吗？", "可以。行程与导游语言按客人安排，支持英文接待；小语种可提前沟通协调。"),
+            ("外宾来华需要签证吗？", "多数国家公民需提前办理中国签证，我们可协助说明材料清单与流程，具体以驻华使领馆要求为准。"),
+            ("可以定制私家团吗？", "可以。按人数、出行日期、兴趣与预算排行程，不走固定拼团路线。"),
+            ("团期和价格怎么算？", "目前入境方向正在整理，成团团期与报价单独核算，欢迎电话或微信咨询。"),
+        ],
+        cta="方向还在整理，没看到合适的？",
+        cta_p="说清人数、日期与兴趣，我们出一版接待方案，不收费。",
+        pills=[("/domestic.html", "国内"), ("/outbound.html", "出境"), ("/dalian.html", "大连旅游"), ("/visa.html", "签证服务")],
+    ),
+    "en": dict(
+        path="/en/inbound.html",
+        kicker="INBOUND TO CHINA",
+        h1="China Tours for International Visitors",
+        lead="English-speaking private tours across Beijing, Xi'an, Shanghai, Guilin, Yunnan and the Silk Road. Customized by group size, travel dates and budget. Call +86-13841124431.",
+        title="China Tours for Foreign Visitors | Private Tours, City Guides - Dalian Douyou Travel",
+        desc="Inbound China tours for international guests: Beijing, the Great Wall, Xi'an Terracotta Army, Guilin, Yunnan and the Silk Road. English-speaking guides, private vehicles and tailor-made itineraries. Call +86-13841124431.",
+        kw="China tour, Beijing tour, Great Wall tour, Xi'an Terracotta Army, Guilin, Yunnan, Silk Road, private tour, English guide, inbound tourism China",
+        jump=[("inb-long", "Panorama"), ("inb-lux", "Scenic Routes"), ("inb-private", "Private Groups"), ("inb-local", "City Tours")],
+        groups=[
+            ("inb-long", "Long Panorama Tours", [
+                ("North China Panorama 9 Days", "Beijing · Datong · Hohhot, the Great Wall and grassland", "west.jpg"),
+                ("Silk Road In-depth 13 Days", "Lanzhou · Zhangye · Dunhuang · Urumqi along the Hexi Corridor", "qinghai.jpg"),
+                ("Southwest Loop 10 Days", "Chengdu · Chongqing · Guiyang · Kunming, karst and mountain cities", "zhangjiajie.jpg"),
+                ("World Heritage Highlights 12 Days", "Palace, Terracotta Army, Guilin and Suzhou lined up", "mountain.jpg"),
+            ]),
+            ("inb-lux", "Scenic & Leisure", [
+                ("Sichuan–Yunnan–Tibet 11 Days", "West Sichuan, northwest Yunnan and southeast Tibet", "yunnan.jpg"),
+                ("Colorful Yunnan 9 Days", "Kunming · Dali · Lijiang · Tengchong, lakes and old towns", "tengchong.jpg"),
+                ("Fujian & Guangdong 8 Days", "Tulou, Hakka culture and coastal cities", "hainan.jpg"),
+                ("Guangxi–Guizhou Karst 8 Days", "Yangshuo, southeast Guizhou landscapes and villages", "guilin.jpg"),
+            ]),
+            ("inb-private", "Private Groups", [
+                ("Heritage Private Tour 12 Days", "Private vehicle throughout, pace adjusted to the group", "kashgar.jpg"),
+                ("Rivers & Mountains 10 Days", "Rivers, landscapes and ancient towns linked up", "xishuangbanna.jpg"),
+                ("Hainan Coast 8 Days", "Sanya bays and rainforest, relaxed for inbound guests", "hainan.jpg"),
+            ]),
+            ("inb-local", "City & Short Tours", [
+                ("Beijing: Palace · Great Wall · Water Town", "One or two days, with guide and private car", "mountain.jpg"),
+                ("City Food & Heritage Workshops", "Tea, calligraphy, kung fu and local cuisine on request", "lvshunkou.jpg"),
+                ("Tailor-made Short Stay", "Museums, sites and local life combined by interest", "island.jpg"),
+            ]),
+        ],
+        tag="Coming Soon · Customizable",
+        meta_tags=["Private Group", "English Guide"],
+        adv_head="Why Travel With Us",
+        adv=[
+            ("English-speaking guide", "Guide and commentary matched to the guests' language."),
+            ("Private vehicle", "Dedicated car throughout, no joining other groups."),
+            ("Private group", "Pace, hotels and schedule tailored to your group."),
+            ("Adapted service", "Dietary, mobility and senior/child needs arranged in advance."),
+        ],
+        faqs=[
+            ("Do you arrange tours for international visitors?", "Yes. Guides and commentary are arranged in the guests' language; English-speaking tours are available, and other languages can be requested in advance."),
+            ("Do foreign visitors need a Chinese visa?", "Most nationalities need a Chinese visa in advance. We can help explain the document checklist; requirements follow the Chinese embassy or consulate."),
+            ("Can we book a private tour?", "Yes. The route, pace and hotels are tailored to group size, dates, interests and budget, not a fixed group departure."),
+            ("What about dates and pricing?", "Inbound programs are being prepared. Departure dates and quotes are arranged separately; please call or message us."),
+        ],
+        cta="Don't see a fit for your group?",
+        cta_p="Share headcount, dates and interests, and we'll prepare a proposal at no charge.",
+        pills=[("/en/inbound.html", "China Tours"), ("/custom.html", "Tailor-Made"), ("/visa.html", "Visa")],
+    ),
+}
+
+
+def build_inbound():
+    for lang, d in INBOUND_DATA.items():
+        home_name = "首页" if lang == "zh" else "Home"
+        ld = [
+            {"@context": "https://schema.org", "@type": "BreadcrumbList",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": home_name, "item": BASE + "/"},
+                 {"@type": "ListItem", "position": 2, "name": d["h1"], "item": BASE + d["path"]}]},
+            {"@context": "https://schema.org", "@type": "CollectionPage",
+             "name": d["h1"], "url": BASE + d["path"], "description": d["desc"],
+             "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE + "/"}}]
+        head = _inbound_head(lang, d["title"], d["desc"], d["kw"], d["path"], ld)
+
+        jump = "".join('<a href="#%s">%s</a>' % (sid, name) for sid, name in d["jump"])
+        blocks = []
+        for sid, gname, cards in d["groups"]:
+            cells = []
+            for title, desc, img in cards:
+                metas = "".join("<span>%s</span>" % esc(t) for t in d["meta_tags"])
+                cells.append("""        <article class="card">
+          <a class="card-img" href="tel:%s"><img src="/images/%s" alt="%s" width="1200" height="800" loading="lazy"></a>
+          <span class="tag">%s</span>
+          <h3>%s</h3>
+          <div class="meta">%s</div>
+          <ul><li>%s</li></ul>
+          <a class="go" href="tel:%s">%s</a>
+        </article>""" % (TEL1, img, esc(title), esc(d["tag"]), esc(title), metas, esc(desc), TEL1,
+                           "电话咨询" if lang == "zh" else "Enquire by phone"))
+            blocks.append("""      <section class="region-block" id="%s">
+        <div class="region-head"><h2>%s</h2><span class="region-count">%s</span></div>
+        <div class="grid">
+%s
+        </div>
+      </section>""" % (sid, esc(gname), d["tag"], "\n".join(cells)))
+
+        adv = "".join('<div class="step"><b>%s</b><p>%s</p></div>' % (esc(a), esc(b)) for a, b in d["adv"])
+        blocks.append("""      <section class="region-block" id="inb-why">
+        <div class="region-head"><h2>%s</h2><span class="region-count">%s</span></div>
+        <div class="steps">%s</div>
+      </section>""" % (esc(d["adv_head"]), d["tag"], adv))
+
+        faq_html = "".join(
+            '<details class="qa"%s><summary>%s</summary><p>%s</p></details>'
+            % (" open" if i == 0 else "", esc(q), esc(a)) for i, (q, a) in enumerate(d["faqs"]))
+        pills = "".join('<a href="%s">%s</a>' % (p, n) for p, n in d["pills"])
+
+        body = """<main>
+  <section class="cat-hero">
+    <div class="wrap">
+      <nav class="crumb" aria-label="面包屑"><a href="/">%s</a><span>/</span><span class="crumb-cur">%s</span></nav>
+      <span class="kicker">%s</span>
+      <h1>%s</h1>
+      <p class="lead">%s</p>
+      <div class="cat-pills">%s</div>
+    </div>
+  </section>
+
+  <section class="cat-list">
+    <div class="wrap">
+      <div class="region-jump">%s</div>
+%s
+    </div>
+  </section>
+
+  <section class="cat-guides">
+    <div class="wrap">
+      <div class="cta-band">
+        <div><b>%s</b><p>%s</p></div>
+        <div class="cta-actions">
+          <a class="btn" href="tel:%s">%s %s</a>
+          <a class="btn ghost" href="/custom.html">%s</a>
+        </div>
+      </div>
+      <div class="faq">%s</div>
+    </div>
+  </section>
+</main>""" % (("首页" if lang == "zh" else "Home"), esc(d["h1"]), esc(d["kicker"]), esc(d["h1"]),
+              esc(d["lead"]), pills, jump, "\n".join(blocks),
+              esc(d["cta"]), esc(d["cta_p"]), TEL1,
+              ("打" if lang == "zh" else "Call"), TEL1,
+              ("定制旅行" if lang == "zh" else "Tailor-Made"), faq_html)
+
+        page = head + nav_html("inbound", lang) + body + \
+            FOOT.format(addr=ADDR, tel1=TEL1, tel2=TEL2, site=SITE_NAME, catlinks=catlinks_html(lang))
+        if lang == "en":
+            page = (page.replace("<b>栏目导航</b>", "<b>Explore</b>")
+                        .replace("<b>联系电话</b>", "<b>Contact</b>")
+                        .replace("营业时间 09:00—21:00", "Open 09:00–21:00")
+                        .replace("（微信同号）", "(WeChat same number)")
+                        .replace("大连本地出行 · 内容持续更新", "Local travel in Dalian · Content updated regularly"))
+        out_dir = os.path.join(ROOT, "en" if lang == "en" else ".")
+        os.makedirs(out_dir, exist_ok=True)
+        open(os.path.join(out_dir, "inbound.html"), "w", encoding="utf-8").write(page)
+
+
+
+
 def build_visa():
     steps = [("签证咨询", "说明目的地、出行日期、人数与户籍地，先确认走哪个领区、需要哪类签证。"),
              ("准备资料", "按清单准备护照、照片、在职或在读证明、财力流水、行程与住宿订单。"),
@@ -3209,6 +3472,8 @@ def build_sitemap():
             urls.append((BASE + "/lines/%s.html" % _slug, "0.8"))
     urls.append((BASE + "/custom.html", "0.8"))
     urls.append((BASE + "/visa.html", "0.9"))
+    urls.append((BASE + "/inbound.html", "0.7"))
+    urls.append((BASE + "/en/inbound.html", "0.7"))
     urls.append((BASE + "/about.html", "0.6"))
     urls.append((BASE + "/guides.html", "0.8"))
     for g in GUIDES:
@@ -3715,6 +3980,7 @@ if __name__ == "__main__":
     for key, name, path, _ in CATS:
         build_cat(key)
     build_guides()
+    build_inbound()
     build_visa()
     build_custom()
     build_about()
