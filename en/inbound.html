@@ -299,9 +299,9 @@
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-copy]"); if(!b) return;
   var t=b.getAttribute("data-copy"), o=b.textContent;
-  function done(){b.textContent="已复制"; setTimeout(function(){b.textContent=o;},1600);}
+  function done(){b.textContent="Copied"; setTimeout(function(){b.textContent=o;},1600);}
   function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
-    document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(x){b.textContent="请手动复制";}
+    document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(x){b.textContent="Please copy manually";}
     document.body.removeChild(a);}
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}
 });
