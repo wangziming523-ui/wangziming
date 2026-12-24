@@ -22,6 +22,22 @@ try:
 except Exception:
     VISAV2 = {}
 try:
+    from au_visa4 import VISAV4
+except Exception:
+    VISAV4 = {}
+try:
+    from au_visa5 import VISAV5
+except Exception:
+    VISAV5 = {}
+try:
+    from au_visa6 import VISAV6
+except Exception:
+    VISAV6 = {}
+try:
+    from au_visa7 import VISAV7
+except Exception:
+    VISAV7 = {}
+try:
     from au_mig4 import MIG4
 except Exception:
     MIG4 = {}
@@ -47,6 +63,18 @@ try:
         DEPART.setdefault(_k, _v)
 except Exception:
     MIG25, MIGDEP25 = {}, {}
+try:
+    from au_mig26 import MIG26, MIGDEP26
+    for _k, _v in MIGDEP26.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIG26, MIGDEP26 = {}, {}
+try:
+    from am_mig1 import MIGAM, MIGAMDEP
+    for _k, _v in MIGAMDEP.items():
+        DEPART.setdefault(_k, _v)
+except Exception:
+    MIGAM, MIGAMDEP = {}, {}
 try:
     from au_mig22 import MIG22, MIGDEP22
     for _k, _v in MIGDEP22.items():
@@ -225,6 +253,25 @@ try:
 except Exception as _e:
     print("警告：POOL 未加载", _e)
 
+try:
+    from pool_work.extra_island import EXTRA_ISLAND as _IS
+    for _p in _IS:
+        line(**_p)
+    POOL_LOADED = POOL_LOADED + _IS
+except Exception as _e:
+    print("警告：海岛 EXTRA_ISLAND 未加载", _e)
+
+# ---- 南极两条样板线（2026-12-24）----
+try:
+    from pool_work.extra_nanji import EXTRA_NANJI as _NJ, NANJIDEP as _NJDP
+    for _p in _NJ:
+        line(**_p)
+    POOL_LOADED = POOL_LOADED + _NJ
+    for _k, _v in _NJDP.items():
+        DEPART.setdefault(_k, _v)
+except Exception as _e:
+    print("警告：南极 EXTRA_NANJI 未加载", _e)
+
 # ---------------- 栏目体系 ----------------
 # 六大栏目：国内 / 出境 / 大连旅游 / 定制旅行 / 签证服务 / 旅游攻略
 CATS = [
@@ -280,8 +327,8 @@ OUT_REGIONS = [
                      "singapore", "hokkaido-panorama-7", "japan-disney-family-7", "japan-onsen-8", "japan-shirakawago-7", "japan-izu-onsen-7", "japan-kamakura-nara-7", "japan-three-parks-7", "japan-tokyo-osaka-free-7"]),
     ("欧洲", "europe", ["europe", "europe-13", "spain-portugal", "uk-ireland", "uk-study-13",
                      "greece", "switzerland", "europe-east", "nordic", "nordic-16", "iceland", "serbia"] + list(MIG6.keys()) + ["balkan-5-12", "balkan-10-22"] + ["faroes-iceland-greenland-23", "caucasus-3-16"] + list(MIG10.keys()) + list(MIG11.keys()) + list(MIG12.keys()) + list(MIG13.keys()) + list(MIG14.keys()) + list(MIG15.keys()) + list(MIG16.keys()) + list(MIG17.keys()) + list(MIG18.keys()) + list(MIG19.keys()) + list(MIG20.keys()) + list(MIG22.keys()) + list(MIG23.keys()) + list(MIG24.keys()) + list(MIG25.keys())),
-    ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska", "usa-hawaii-mexico-19", "southamerica-22"]),
-    ("签证服务", "visa", list(MIG4.keys()) + list(VISAV2.keys()) + list(VISAV3.keys())),
+    ("美洲", "america", ["usa-west", "usa-west-11", "usa-east", "usa-south", "hawaii", "alaska", "usa-hawaii-mexico-19", "southamerica-22"] + list(MIGAM.keys()) + list(MIG26.keys())),
+    ("签证服务", "visa", list(MIG4.keys()) + list(VISAV2.keys()) + list(VISAV3.keys()) + list(VISAV4.keys()) + list(VISAV5.keys()) + list(VISAV6.keys()) + list(VISAV7.keys())),
     ("大洋洲", "oceania", ["aus-nz-13", "newzealand-11", "melbourne-sydney", "aus-nz-cairns-12", "aus-nz-south-north-16", "aus-nz-dolphin-12", "tahiti-spirit-12", "aus-nz-tasmania-25", "aus-east-five-cities-12", "aus-cairns-melbourne-sydney-12", "nz-south-north-10-whale"] + list(MIG2.keys()) + list(MIG3.keys()) + list(MIG5.keys())),
     ("非洲", "africa", ["south-africa-10", "morocco-tunisia-15", "south-africa-kruger-12",
                      "kenya-10", "southern-africa-4-12", "kenya-tanzania-12", "south-africa-namibia-12", "egypt-15"]),
@@ -313,7 +360,13 @@ VISA_REGIONS = [
                           ("柬埔寨电子签", "799 起", "停留 30 天、3 个月有效，免寄护照，3-4 工出", "cambodia-evisa"),
                           ("柬埔寨两年多次（贴纸）", "850 起", "两年内不限次数，每次停留 30 天，需寄护照", "cambodia-visa-2y"),
                           ("泰国养老签（O-A）", "42000 起", "多次入境，需存款、无犯罪公证与体检", "thailand-retire-visa"),
-                          ("泰国留学陪读签", "1500 起", "停留 90 天，需 5 万存款与关系证明", "thailand-guardian-visa")],
+                          ("泰国留学陪读签", "1500 起", "停留 90 天，需 5 万存款与关系证明", "thailand-guardian-visa"),
+                          ("菲律宾团签（3人成团）", "600 起", "停留 7-14 天、团进团出，需 3 人以上同进同出", "philippines-visa"),
+                          ("马来西亚商务签（半年多次）", "950 起", "停留 30 天、6 个月有效，E-VISA 免寄护照", "malaysia-visa"),
+                          ("马来西亚工作签（一年多次）", "45000 起", "使馆审核 40-50 个工作日，需寄护照原件", "malaysia-visa"),
+                          ("新加坡个人旅游签", "询价", "免面试、全国受理，东三省走沈阳送签通道，约 10 个工作日", "singapore-visa"),
+                          ("越南旅游签（另纸 / 电子）", "询价", "一个月 / 三个月，单次与多次；生效日期自定，停留期同有效期", "vietnam-visa"),
+                          ("印度尼西亚旅游电子签", "询价", "免寄护照，停留 30 天可延一次，约 4-5 个工作日出签", "indonesia-visa")],
      ),
     ("欧洲", "visa-europe", [("英国两年多次", "2200 起", "停留 180 天，含 15 天行程险与拒签赔付", "uk-visa-2y"),
                             ("英国五年多次", "9500 起", "停留 180 天，需多次出境记录更稳", "uk-visa-5y"),
@@ -325,18 +378,37 @@ VISA_REGIONS = [
                             ("瑞士申根", "1800 起", "专家 1 对 1 审核+加急预约", "switzerland-visa"),
                             ("荷兰申根", "1880 起", "含 30 天机酒行程保障+拒签退款", "netherlands-visa"),
                             ("挪威申根", "1800 起", "签证费 90 欧+中心费 50 元全含", "norway-visa"),
+                            ("希腊申根", "1800 起", "北京送签，预计 13 个工作日，辽宁在受理范围", "greece-visa"),
+                            ("葡萄牙申根", "1800 起", "沈阳送签通道，预计 13 个工作日，旅游/商务/探亲", "portugal-visa"),
+                            ("马耳他申根", "1800 起", "全国受理，预计 15 个工作日，按主要停留国送签", "malta-visa"),
                             ("俄罗斯电子签", "1200 起", "约 5-12 工，加急最快 4 工，优质档拒签全退", "russia-evisa")],
      ),
     ("美洲", "visa-america", [("美国 B1/B2 十年多次", "1999 起", "需面签，含 DS160、约号与面签培训", "usa-visa-b1b2"),
                              ("加拿大多次", "2000 起", "通常批十年，需本人录指纹", "canada-visa"),
                              ("加拿大超级简化", "2200 起", "持美签/加国记录，免部分资产证明", "canada-visa-simplified")],
      ),
-    ("大洋洲", "visa-oceania", [("澳大利亚一年多次", "1800 起", "全国受理、免面试，加急最快 48 小时出", "au-visa-multi-year")],
+    ("大洋洲", "visa-oceania", [("澳大利亚一年多次", "1800 起", "全国受理、免面试，加急最快 48 小时出", "au-visa-multi-year"),
+                               ("新西兰旅游电子签（一年多次）", "2900 起 / 两人同行 2000 起", "电子签免邮寄、含中文材料翻译，审核 15-30 个工作日", "newzealand-visa")],
      ),
-    ("非洲 / 中东", "visa-africa", [("土耳其电子签", "1380 起", "加急最快 1 工出，含拒签预警", "turkey-evisa"),
-                                   ("阿曼电子签", "850 起", "停留 30 天，1-2 工出签，全国受理", "oman-evisa")],
+    ("中东", "visa-middleeast", [("土耳其电子签", "1380 起", "加急最快 1 工出，含拒签预警", "turkey-evisa"),
+                                 ("阿曼电子签", "850 起", "停留 30 天，1-2 工出签，全国受理", "oman-evisa"),
+                                 ("科威特商务签", "15000 起", "男女分档受理，使馆审核 15-17 个工作日", "kuwait-visa")],
+     ),
+    ("非洲", "visa-africa", [],
      ),
 ]
+
+_MIDEAST_SLUGS = {"turkey-evisa", "oman-evisa", "kuwait-visa", "saudi-visa", "uae-visa",
+                  "qatar-visa", "jordan-visa", "israel-visa", "bahrain-visa", "yemen-visa",
+                  "syria-visa", "lebanon-visa"}
+
+for _s, _v in list(VISAV6.items()) + list(VISAV7.items()):
+    _vsid = _v["region_sid"]
+    if _vsid == "visa-africa" and _s in _MIDEAST_SLUGS:
+        _vsid = "visa-middleeast"
+    for _n, _sid, _rows in VISA_REGIONS:
+        if _sid == _vsid:
+            _rows.append((_v["row_name"], _v["row_price"], _v["row_note"], _s))
 
 _KIND_SID = {"america": "america", "europe": "europe", "middleeast": "middleeast",
              "africa": "africa", "asia": "asia", "oceania": "oceania",
@@ -1818,9 +1890,10 @@ def build_line(d):
     _sp = ITIN.get(d["slug"], {}).get("selfpay")
     if _sp:
         extra_secs.append(selfpay_html(_sp))
-    extra_secs.append(fee_html(d))
-    extra_secs.append(visa_html(d))
-    extra_secs.append(notice_html(d))
+    if d.get("group") != "签证服务":
+        extra_secs.append(fee_html(d))
+        extra_secs.append(visa_html(d))
+        extra_secs.append(notice_html(d))
     if x.get("best"):
         extra_secs.append('<h2>什么时候去最好</h2>\n      <p>%s</p>' % esc(x["best"]))
     extra_secs = "\n\n      ".join(extra_secs)
@@ -2071,8 +2144,22 @@ def guide_body(g):
             out.append("<h2>%s</h2>" % esc(payload))
         elif kind == "ul":
             out.append("<ul class=\"note-list\">%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in payload))
+        elif kind == "table":
+            head, rows = payload
+            th = "".join("<th>%s</th>" % esc(h) for h in head)
+            trs = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % esc(c) for c in r) for r in rows)
+            out.append('<div class="table-wrap"><table class="ptable"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+                       % (th, trs))
+        elif kind == "faq":
+            items = "".join('<div class="faq-item"><h3>%s</h3><p>%s</p></div>' % (esc(q), esc(a)) for q, a in payload)
+            out.append('<div class="faq-box"><h2>常见问题</h2>%s</div>' % items)
+        elif kind == "raw":
+            out.append(payload)
         else:
             out.append("<p>%s</p>" % esc(payload))
+    if g.get("faq"):
+        items = "".join('<div class="faq-item"><h3>%s</h3><p>%s</p></div>' % (esc(q), esc(a)) for q, a in g["faq"])
+        out.append('<div class="faq-box"><h2>常见问题</h2>%s</div>' % items)
     return "\n      ".join(out)
 
 
@@ -2886,6 +2973,17 @@ def build_guides():
             {"@context": "https://schema.org", "@type": "TravelAgency",
              "name": SITE_NAME, "url": BASE + "/", "telephone": ["+86-" + TEL1, "+86-" + TEL2]},
         ]
+        if g.get("faq"):
+            ld.insert(1, {"@context": "https://schema.org", "@type": "Article",
+                          "headline": g["title"], "description": g["desc"],
+                          "mainEntityOfPage": BASE + path,
+                          "author": {"@type": "Organization", "name": SITE_NAME},
+                          "publisher": {"@type": "Organization", "name": SITE_NAME,
+                                        "telephone": ["+86-" + TEL1, "+86-" + TEL2]},
+                          "inLanguage": "zh-CN"})
+            ld.append({"@context": "https://schema.org", "@type": "FAQPage",
+                       "mainEntity": [{"@type": "Question", "name": q,
+                                       "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in g["faq"]]})
         head = HEAD.format(title=esc(g["seo_title"]), desc=esc(g["desc"]), kw=esc(g["kw"]),
                            site=SITE_NAME, base=BASE, path=path, imgname="lvshunkou.jpg",
                            ld=json.dumps(ld, ensure_ascii=False, indent=1))
@@ -3339,7 +3437,7 @@ def build_visa():
             nm = '<a href="/lines/%s.html">%s</a>' % (s, esc(a)) if s else esc(a)
             return '<tr><td>%s</td><td class="n">%s</td><td>%s</td></tr>' % (nm, esc(bb), esc(cc))
         tr = "".join(_row(r) for r in rows)
-        region_blocks.append("""      <section class="region-block" id="%s">
+        region_blocks.append("""      <section class="region-block vreg" id="%s">
         <div class="region-head"><h2>%s签证</h2><span class="region-count">%d 项</span></div>
         <div class="table-wrap"><table class="ptable">
           <thead><tr><th>签证类型</th><th>参考价（元 / 人）</th><th>领区与说明</th></tr></thead>
@@ -3766,6 +3864,27 @@ line(slug="aus-cairns-melbourne-sydney-12", group="澳新",
             "各地—北京联运由我社统一出票，去程当日转国际段，回程落地北京后转联运；具体航班以出票短信为准。")])
 
 
+for _s, _v in list(VISAV7.items()) + list(VISAV6.items()):
+    line(slug=_s, group="签证服务",
+         h1=_v["h1"], seo_title=_v["seo"], desc=_v["desc"], kw=_v["kw"],
+         img="images/visa.jpg", alt=_v["h1"] + "办理说明",
+         lead=_v["lead"], chips=_v["chips"], days=[], rhythm=_v["rows"],
+         notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in VISAV5.items():
+    line(slug=_s, group="签证服务",
+         h1=_v["h1"], seo_title=_v["seo"], desc=_v["desc"], kw=_v["kw"],
+         img="images/visa.jpg", alt=_v["h1"] + "办理说明",
+         lead=_v["lead"], chips=_v["chips"], days=[], rhythm=_v["rows"],
+         notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in VISAV4.items():
+    line(slug=_s, group="签证服务",
+         h1=_v["h1"], seo_title=_v["seo"], desc=_v["desc"], kw=_v["kw"],
+         img="images/visa.jpg", alt=_v["h1"] + "办理说明",
+         lead=_v["lead"], chips=_v["chips"], days=[], rhythm=_v["rows"],
+         notes=_v["notes"], faqs=_v["faqs"])
+
 for _s, _v in VISAV3.items():
     line(slug=_s, group="签证服务",
          h1=_v["h1"], seo_title=_v["seo"], desc=_v["desc"], kw=_v["kw"],
@@ -3805,6 +3924,18 @@ for _s, _v in MIG24.items():
 
 for _s, _v in MIG25.items():
     line(slug=_s, group=_v["grp"], kind=_v.get("kind", "europe"),
+         h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
+         img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
+         days=_v["days"], notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in MIG26.items():
+    line(slug=_s, group=_v["grp"], kind=_v.get("kind", "europe"),
+         h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
+         img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
+         days=_v["days"], notes=_v["notes"], faqs=_v["faqs"])
+
+for _s, _v in MIGAM.items():
+    line(slug=_s, group=_v["grp"], kind=_v.get("kind", "america"),
          h1=_v["h1"], seo_title=_v["seo_title"], desc=_v["desc"], kw=_v["kw"],
          img=_v["img"], alt=_v["alt"], lead=_v["lead"], chips=_v["chips"],
          days=_v["days"], notes=_v["notes"], faqs=_v["faqs"])
