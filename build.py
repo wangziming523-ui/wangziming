@@ -3092,41 +3092,66 @@ def _inbound_head(lang, title, desc, kw, path, ld):
        json.dumps(ld, ensure_ascii=False, indent=1))
 
 
+# 入境游双语产品库（标题/天数/目的地按公开专题整理，价格与团期以电话确认为准）
+# 每条: (group, cn标题, en标题, 天数中, 天数英, 路线中, 路线英, 图片)
+INBOUND_PRODUCTS = [
+    ("inb-long", "京津冀晋蒙华北全景深度9日7晚", "North China In-depth Panoramic 9 Days/7 Nights", "9天7晚", "9 Days / 7 Nights",
+     "北京 · 大同 · 呼和浩特，长城与草原一线串联", "Beijing · Datong · Hohhot, the Great Wall and grassland", "section-1-1.webp"),
+    ("inb-long", "西北五省深度全景12日9晚之旅", "Northwest China In-depth Panoramic 12 Days/9 Nights", "12天9晚", "12 Days / 9 Nights",
+     "西安 · 兰州 · 宁夏 · 青海，丝路一路向西", "Xi'an · Lanzhou · Ningxia · Qinghai along the Silk Road", "section-1-2.webp"),
+    ("inb-long", "甘青新丝路全景深度13日10晚之旅", "Silk Road In-depth Panoramic 13 Days/10 Nights", "13天10晚", "13 Days / 10 Nights",
+     "兰州 · 张掖 · 敦煌 · 乌鲁木齐，河西走廊全程", "Lanzhou · Zhangye · Dunhuang · Urumqi along the Hexi Corridor", "section-1-3.webp"),
+    ("inb-long", "川渝云贵西南环线深度10日8晚之旅", "Southwest China Loop In-depth 10 Days/8 Nights", "10天8晚", "10 Days / 8 Nights",
+     "成都 · 重庆 · 贵阳 · 昆明，山水与山城连线", "Chengdu · Chongqing · Guiyang · Kunming, landscapes and mountain cities", "section-1-4.webp"),
+    ("inb-lux", "中国世遗轻奢巡礼12日10晚", "Luxury Tour of China's World Heritage Sites", "12天10晚", "12 Days / 10 Nights",
+     "故宫、兵马俑、桂林、苏州等世界遗产点串联", "Palace, Terracotta Army, Guilin and Suzhou heritage sites lined up", "section-2-1.webp"),
+    ("inb-lux", "川滇藏轻奢秘境之旅11日9晚", "Luxury Adventure to the Secret Lands of Sichuan, Yunnan & Tibet", "11天9晚", "11 Days / 9 Nights",
+     "川西、滇西北与藏东南，雪山与寺院", "West Sichuan, northwest Yunnan and southeast Tibet, mountains and monasteries", "section-2-2.webp"),
+    ("inb-lux", "彩云之南·轻奢深度9日8晚", "Luxury In-depth Tour of Colorful Yunnan", "9天8晚", "9 Days / 8 Nights",
+     "昆明 · 大理 · 丽江 · 腾冲，洱海与古镇", "Kunming · Dali · Lijiang · Tengchong, lakes and old towns", "section-2-3.webp"),
+    ("inb-lux", "闽粤客家·轻奢文化之旅8日7晚", "Luxury Cultural Tour of Fujian & Guangdong", "8天7晚", "8 Days / 7 Nights",
+     "土楼、客家文化与滨海城市", "Tulou tulou, Hakka culture and coastal cities", "section-2-4.webp"),
+    ("inb-private", "中国世遗尊享私家团12日10晚", "China World Heritage Premium Private Tour 12 Days/10 Nights", "12天10晚", "12 Days / 10 Nights",
+     "全程私家用车，节奏按客人调整", "Private vehicle throughout, pace set to the group", "section-3-1.webp"),
+    ("inb-private", "琼岛海岸臻选私家团8日6晚", "Hainan Coast Premium Private Tour 8 Days/6 Nights", "8天6晚", "8 Days / 6 Nights",
+     "三亚海湾与雨林，适合外宾休闲度假", "Sanya bays and rainforest, relaxed for inbound guests", "section-3-2.webp"),
+    ("inb-private", "桂黔喀斯特奢享私家团8日7晚", "Guangxi-Guizhou Karst Luxury Private Tour 8 Days/7 Nights", "8天7晚", "8 Days / 7 Nights",
+     "桂林阳朔、黔东南山水与村寨", "Yangshuo and southeast Guizhou landscapes and villages", "section-3-3.webp"),
+    ("inb-private", "山水中国·臻选私家全景团10日8晚", "China's Mountains and Waters · Premium Private Panoramic Tour 10 Days/8 Nights", "10天8晚", "10 Days / 8 Nights",
+     "江河、山水与古城连线私家全景", "Rivers, landscapes and ancient towns on a private panoramic tour", "section-3-4.webp"),
+    ("inb-local", "故宫长城水镇·非遗京味文化深度体验之旅", "A Cultural Tour of the Palace Museum, Great Wall & Beijing Heritage", "北京本地短线", "Beijing · Day Trip",
+     "故宫、长城、古北水镇与京味非遗体验", "Palace Museum, Great Wall, Gubei Water Town and Beijing heritage", "section-5-1.webp"),
+    ("inb-local", "故宫古韵邂逅国贸三里屯·非遗潮玩美食全景之旅", "Palace & Sanlitun: Heritage, Pop Mart & Urban Cuisine Tour", "北京本地短线", "Beijing · Day Trip",
+     "故宫、三里屯潮流与北京美食文化", "Forbidden City, Sanlitun scene and Beijing food culture", "section-5-2.webp"),
+    ("inb-local", "司马台长城古北水镇·都市潮玩非遗美食之旅", "Simatai & Water Town: Culture, Pop Mart & City Delicacies Tour", "北京本地短线", "Beijing · Day Trip",
+     "司马台长城、古北水镇与非遗美食", "Simatai Great Wall, Gubei Water Town and local delicacies", "section-5-3.webp"),
+]
+
+# 外宾口碑案例: (cn文案, en文案, 图片)
+INBOUND_STORIES = [
+    ("斯洛文尼亚朋友在故宫合影", "Slovenian friends at the Forbidden City", "section-4-1.webp"),
+    ("英国家庭游长城", "British family visits the Great Wall", "section-4-2.webp"),
+    ("匈牙利客人品味地道北京菜", "Hungarian guests savor Beijing cuisine", "section-4-3.webp"),
+    ("英国爱尔兰游客在苏州园林", "British and Irish tourists in Suzhou gardens", "section-4-4.webp"),
+]
+
+INBOUND_GROUPS = [
+    ("inb-long", "长线全景", "Long Panorama Tours"),
+    ("inb-lux", "轻奢秘境", "Scenic & Leisure"),
+    ("inb-private", "尊享私家团", "Premium Private Tours"),
+    ("inb-local", "北京本地短线", "Beijing City Tours"),
+    ("inb-stories", "外宾口碑", "Guest Stories"),
+]
+
 INBOUND_DATA = {
     "zh": dict(
         path="/inbound.html",
         kicker="INBOUND TO CHINA",
         h1="入境游：接待外宾来中国的长线、私家团与本地短行程",
-        lead="面向外国访客与在华外籍人士，提供北京、西安、上海、桂林、云南、丝路等方向的接待行程；按私家小团与定制安排，团期与报价单独核算。电话 13841124431。",
-        title="入境游｜外宾来华长线·私家团·本地短线路接待-大连逗游旅行网",
-        desc="接待外国访客来华：北京长城故宫、西安兵马俑、桂林山水、云南、丝路等长线与私家小团，英文导游、全程专车、行程可定制。电话13841124431。",
+        lead="面向外国访客与在华外籍人士，提供北京、西安、西北、西南、云南、丝路等方向的接待行程；私家小团、全程专车，团期与报价单独核算。电话 13841124431。",
+        title="入境游｜外宾来华长线·私家团·北京本地短线路接待-大连逗游旅行网",
+        desc="接待外国访客来华：北京长城故宫、丝路、西南山水、云南、世遗线路与私家小团，英文导游、全程专车、行程可定制。电话13841124431。",
         kw="入境游,外宾来华旅游,中国旅游接待,英文导游,私家团,北京长城,西安兵马俑,桂林,云南,丝路旅游",
-        jump=[("inb-long", "长线全景"), ("inb-lux", "轻奢秘境"), ("inb-private", "私家小团"), ("inb-local", "本地短线")],
-        groups=[
-            ("inb-long", "长线全景", [
-                ("华北西北全景 9 日", "北京 · 大同 · 呼和浩特，长城与草原一线串起", "west.jpg"),
-                ("丝路深度 13 日", "兰州 · 张掖 · 敦煌 · 乌鲁木齐，河西走廊全程", "qinghai.jpg"),
-                ("西南环线 10 日", "成都 · 重庆 · 贵阳 · 昆明，喀斯特与山城", "zhangjiajie.jpg"),
-                ("世界遗产巡礼 12 日", "故宫、兵马俑、桂林、苏州等世遗点串联", "mountain.jpg"),
-            ]),
-            ("inb-lux", "轻奢秘境", [
-                ("川滇藏秘境 11 日", "川西、滇西北与藏东南，雪山与寺院", "yunnan.jpg"),
-                ("多彩云南 9 日", "昆明 · 大理 · 丽江 · 腾冲，洱海与古镇", "tengchong.jpg"),
-                ("闽粤文化 8 日", "土楼、客家与滨海城市", "hainan.jpg"),
-                ("桂黔喀斯特 8 日", "桂林阳朔、黔东南山水与村寨", "guilin.jpg"),
-            ]),
-            ("inb-private", "私家小团", [
-                ("世遗尊享私家团 12 日", "全程私家用车，节奏按客人调整", "kashgar.jpg"),
-                ("山水中国全景 10 日", "江河、山水与古城连线", "xishuangbanna.jpg"),
-                ("海南海岸 8 日", "三亚海湾与雨林，适合外宾休闲", "hainan.jpg"),
-            ]),
-            ("inb-local", "本地短线", [
-                ("北京故宫 · 长城 · 水镇", "一日或两日，含讲解与专车", "mountain.jpg"),
-                ("城市美食与非遗体验", "茶艺、书法、武术、地方菜按需安排", "lvshunkou.jpg"),
-                ("主题定制短行程", "按外宾兴趣组合博物馆、古迹与市井", "island.jpg"),
-            ]),
-        ],
-        tag="筹备中 · 可定制",
         meta_tags=["私家小团", "英文接待"],
         adv_head="接待优势",
         adv=[
@@ -3139,9 +3164,9 @@ INBOUND_DATA = {
             ("可以接待外国访客吗？", "可以。行程与导游语言按客人安排，支持英文接待；小语种可提前沟通协调。"),
             ("外宾来华需要签证吗？", "多数国家公民需提前办理中国签证，我们可协助说明材料清单与流程，具体以驻华使领馆要求为准。"),
             ("可以定制私家团吗？", "可以。按人数、出行日期、兴趣与预算排行程，不走固定拼团路线。"),
-            ("团期和价格怎么算？", "目前入境方向正在整理，成团团期与报价单独核算，欢迎电话或微信咨询。"),
+            ("团期和价格怎么算？", "入境线路的成团团期与报价单独核算，欢迎电话或微信咨询。"),
         ],
-        cta="方向还在整理，没看到合适的？",
+        cta="没看到合适的方向？",
         cta_p="说清人数、日期与兴趣，我们出一版接待方案，不收费。",
         pills=[("/domestic.html", "国内"), ("/outbound.html", "出境"), ("/dalian.html", "大连旅游"), ("/visa.html", "签证服务")],
     ),
@@ -3149,36 +3174,10 @@ INBOUND_DATA = {
         path="/en/inbound.html",
         kicker="INBOUND TO CHINA",
         h1="China Tours for International Visitors",
-        lead="English-speaking private tours across Beijing, Xi'an, Shanghai, Guilin, Yunnan and the Silk Road. Customized by group size, travel dates and budget. Call +86-13841124431.",
-        title="China Tours for Foreign Visitors | Private Tours, City Guides - Dalian Douyou Travel",
-        desc="Inbound China tours for international guests: Beijing, the Great Wall, Xi'an Terracotta Army, Guilin, Yunnan and the Silk Road. English-speaking guides, private vehicles and tailor-made itineraries. Call +86-13841124431.",
-        kw="China tour, Beijing tour, Great Wall tour, Xi'an Terracotta Army, Guilin, Yunnan, Silk Road, private tour, English guide, inbound tourism China",
-        jump=[("inb-long", "Panorama"), ("inb-lux", "Scenic Routes"), ("inb-private", "Private Groups"), ("inb-local", "City Tours")],
-        groups=[
-            ("inb-long", "Long Panorama Tours", [
-                ("North China Panorama 9 Days", "Beijing · Datong · Hohhot, the Great Wall and grassland", "west.jpg"),
-                ("Silk Road In-depth 13 Days", "Lanzhou · Zhangye · Dunhuang · Urumqi along the Hexi Corridor", "qinghai.jpg"),
-                ("Southwest Loop 10 Days", "Chengdu · Chongqing · Guiyang · Kunming, karst and mountain cities", "zhangjiajie.jpg"),
-                ("World Heritage Highlights 12 Days", "Palace, Terracotta Army, Guilin and Suzhou lined up", "mountain.jpg"),
-            ]),
-            ("inb-lux", "Scenic & Leisure", [
-                ("Sichuan–Yunnan–Tibet 11 Days", "West Sichuan, northwest Yunnan and southeast Tibet", "yunnan.jpg"),
-                ("Colorful Yunnan 9 Days", "Kunming · Dali · Lijiang · Tengchong, lakes and old towns", "tengchong.jpg"),
-                ("Fujian & Guangdong 8 Days", "Tulou, Hakka culture and coastal cities", "hainan.jpg"),
-                ("Guangxi–Guizhou Karst 8 Days", "Yangshuo, southeast Guizhou landscapes and villages", "guilin.jpg"),
-            ]),
-            ("inb-private", "Private Groups", [
-                ("Heritage Private Tour 12 Days", "Private vehicle throughout, pace adjusted to the group", "kashgar.jpg"),
-                ("Rivers & Mountains 10 Days", "Rivers, landscapes and ancient towns linked up", "xishuangbanna.jpg"),
-                ("Hainan Coast 8 Days", "Sanya bays and rainforest, relaxed for inbound guests", "hainan.jpg"),
-            ]),
-            ("inb-local", "City & Short Tours", [
-                ("Beijing: Palace · Great Wall · Water Town", "One or two days, with guide and private car", "mountain.jpg"),
-                ("City Food & Heritage Workshops", "Tea, calligraphy, kung fu and local cuisine on request", "lvshunkou.jpg"),
-                ("Tailor-made Short Stay", "Museums, sites and local life combined by interest", "island.jpg"),
-            ]),
-        ],
-        tag="Coming Soon · Customizable",
+        lead="English-speaking private tours across Beijing, the Silk Road, Southwest China, Yunnan and China's World Heritage sites. Customized by group size, travel dates and budget. Call +86-13841124431.",
+        title="China Tours for Foreign Visitors | Private Tours, Beijing Day Trips - Dalian Douyou Travel",
+        desc="Inbound China tours for international guests: Beijing, the Great Wall, the Silk Road, Guilin, Yunnan and heritage private tours. English-speaking guides, private vehicles and tailor-made itineraries. Call +86-13841124431.",
+        kw="China tour, Beijing tour, Great Wall tour, Silk Road tour, Yunnan, private tour, English guide, inbound tourism China",
         meta_tags=["Private Group", "English Guide"],
         adv_head="Why Travel With Us",
         adv=[
@@ -3191,7 +3190,7 @@ INBOUND_DATA = {
             ("Do you arrange tours for international visitors?", "Yes. Guides and commentary are arranged in the guests' language; English-speaking tours are available, and other languages can be requested in advance."),
             ("Do foreign visitors need a Chinese visa?", "Most nationalities need a Chinese visa in advance. We can help explain the document checklist; requirements follow the Chinese embassy or consulate."),
             ("Can we book a private tour?", "Yes. The route, pace and hotels are tailored to group size, dates, interests and budget, not a fixed group departure."),
-            ("What about dates and pricing?", "Inbound programs are being prepared. Departure dates and quotes are arranged separately; please call or message us."),
+            ("What about dates and pricing?", "Departure dates and quotes are arranged separately; please call or message us."),
         ],
         cta="Don't see a fit for your group?",
         cta_p="Share headcount, dates and interests, and we'll prepare a proposal at no charge.",
@@ -3202,7 +3201,8 @@ INBOUND_DATA = {
 
 def build_inbound():
     for lang, d in INBOUND_DATA.items():
-        home_name = "首页" if lang == "zh" else "Home"
+        en = lang == "en"
+        home_name = "Home" if en else "首页"
         ld = [
             {"@context": "https://schema.org", "@type": "BreadcrumbList",
              "itemListElement": [
@@ -3213,33 +3213,53 @@ def build_inbound():
              "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE + "/"}}]
         head = _inbound_head(lang, d["title"], d["desc"], d["kw"], d["path"], ld)
 
-        jump = "".join('<a href="#%s">%s</a>' % (sid, name) for sid, name in d["jump"])
+        jump = "".join(
+            '<a href="#%s">%s</a>' % (sid, gname_en if en else gname_zh)
+            for sid, gname_zh, gname_en in INBOUND_GROUPS)
+
         blocks = []
-        for sid, gname, cards in d["groups"]:
-            cells = []
-            for title, desc, img in cards:
-                metas = "".join("<span>%s</span>" % esc(t) for t in d["meta_tags"])
-                cells.append("""        <article class="card">
-          <a class="card-img" href="tel:%s"><img src="/images/%s" alt="%s" width="1200" height="800" loading="lazy"></a>
+        for sid, gname_zh, gname_en in INBOUND_GROUPS:
+            gname = gname_en if en else gname_zh
+            if sid == "inb-stories":
+                cells = []
+                for cn, en_txt, img in INBOUND_STORIES:
+                    caption = en_txt if en else cn
+                    cells.append("""        <article class="card story-card">
+          <div class="card-img"><img src="/images/inbound/%s" alt="%s" width="1200" height="800" loading="lazy"></div>
+          <h3>%s</h3>
+        </article>""" % (img, esc(caption), esc(caption)))
+            else:
+                cells = []
+                for grp, cn, en_txt, days_cn, days_en, route_cn, route_en, img in INBOUND_PRODUCTS:
+                    if grp != sid:
+                        continue
+                    title = en_txt if en else cn
+                    days = days_en if en else days_cn
+                    route = route_en if en else route_cn
+                    metas = "".join("<span>%s</span>" % esc(t) for t in d["meta_tags"])
+                    cells.append("""        <article class="card">
+          <a class="card-img" href="tel:%s"><img src="/images/inbound/%s" alt="%s" width="1200" height="800" loading="lazy"></a>
           <span class="tag">%s</span>
           <h3>%s</h3>
           <div class="meta">%s</div>
           <ul><li>%s</li></ul>
           <a class="go" href="tel:%s">%s</a>
-        </article>""" % (TEL1, img, esc(title), esc(d["tag"]), esc(title), metas, esc(desc), TEL1,
-                           "电话咨询" if lang == "zh" else "Enquire by phone"))
+        </article>""" % (TEL1, img, esc(title), esc(days), esc(title), metas, esc(route), TEL1,
+                           "Enquire by phone" if en else "电话咨询"))
+            if not cells:
+                continue
             blocks.append("""      <section class="region-block" id="%s">
-        <div class="region-head"><h2>%s</h2><span class="region-count">%s</span></div>
+        <div class="region-head"><h2>%s</h2></div>
         <div class="grid">
 %s
         </div>
-      </section>""" % (sid, esc(gname), d["tag"], "\n".join(cells)))
+      </section>""" % (sid, esc(gname), "\n".join(cells)))
 
         adv = "".join('<div class="step"><b>%s</b><p>%s</p></div>' % (esc(a), esc(b)) for a, b in d["adv"])
         blocks.append("""      <section class="region-block" id="inb-why">
-        <div class="region-head"><h2>%s</h2><span class="region-count">%s</span></div>
+        <div class="region-head"><h2>%s</h2></div>
         <div class="steps">%s</div>
-      </section>""" % (esc(d["adv_head"]), d["tag"], adv))
+      </section>""" % (esc(d["adv_head"]), adv))
 
         faq_html = "".join(
             '<details class="qa"%s><summary>%s</summary><p>%s</p></details>'
@@ -3249,7 +3269,7 @@ def build_inbound():
         body = """<main>
   <section class="cat-hero">
     <div class="wrap">
-      <nav class="crumb" aria-label="面包屑"><a href="/">%s</a><span>/</span><span class="crumb-cur">%s</span></nav>
+      <nav class="crumb" aria-label="breadcrumb"><a href="/">%s</a><span>/</span><span class="crumb-cur">%s</span></nav>
       <span class="kicker">%s</span>
       <h1>%s</h1>
       <p class="lead">%s</p>
@@ -3276,21 +3296,25 @@ def build_inbound():
       <div class="faq">%s</div>
     </div>
   </section>
-</main>""" % (("首页" if lang == "zh" else "Home"), esc(d["h1"]), esc(d["kicker"]), esc(d["h1"]),
+</main>""" % (home_name, esc(d["h1"]), esc(d["kicker"]), esc(d["h1"]),
               esc(d["lead"]), pills, jump, "\n".join(blocks),
               esc(d["cta"]), esc(d["cta_p"]), TEL1,
-              ("打" if lang == "zh" else "Call"), TEL1,
-              ("定制旅行" if lang == "zh" else "Tailor-Made"), faq_html)
+              "Call" if en else "打", TEL1,
+              "Tailor-Made" if en else "定制旅行", faq_html)
 
         page = head + nav_html("inbound", lang) + body + \
             FOOT.format(addr=ADDR, tel1=TEL1, tel2=TEL2, site=SITE_NAME, catlinks=catlinks_html(lang))
-        if lang == "en":
-            page = (page.replace("<b>栏目导航</b>", "<b>Explore</b>")
+        if en:
+            page = (page.replace('<div class="brand-name">大连逗游旅行网</div>', '<div class="brand-name">Dalian Douyou Travel</div>')
+                        .replace("<b>大连逗游旅行网</b>", "<b>Dalian Douyou Travel</b>")
+                        .replace(ADDR, "Room 2302, Block B, Yuanda Mansion, Zhongshan District, Dalian")
                         .replace("<b>联系电话</b>", "<b>Contact</b>")
+                        .replace("<b>栏目导航</b>", "<b>Explore</b>")
                         .replace("营业时间 09:00—21:00", "Open 09:00–21:00")
                         .replace("（微信同号）", "(WeChat same number)")
-                        .replace("大连本地出行 · 内容持续更新", "Local travel in Dalian · Content updated regularly"))
-        out_dir = os.path.join(ROOT, "en" if lang == "en" else ".")
+                        .replace("大连本地出行 · 内容持续更新", "Local travel in Dalian · Content updated regularly")
+                        .replace(SITE_NAME, "Dalian Douyou Travel"))
+        out_dir = os.path.join(ROOT, "en" if en else ".")
         os.makedirs(out_dir, exist_ok=True)
         open(os.path.join(out_dir, "inbound.html"), "w", encoding="utf-8").write(page)
 
